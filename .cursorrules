@@ -27,11 +27,15 @@
 
 ## License Compliance
 
-1. **License awareness**: Before adding any dependency, check its license compatibility with the project's license.
+1. **Preferred license**: MIT License is the default and preferred license for dependencies. Use MIT-licensed packages whenever possible.
 
-2. **No license violations**: Never commit code or dependencies that violate license terms or create legal conflicts.
+2. **Apache 2.0 usage**: Apache 2.0 licensed packages may be used, but must consult with the user before adding them to ensure compatibility and appropriateness.
 
-3. **License documentation**: Maintain clear documentation of all dependencies and their licenses.
+3. **License awareness**: Before adding any dependency, check its license compatibility with the project's license.
+
+4. **No license violations**: Never commit code or dependencies that violate license terms or create legal conflicts.
+
+5. **License documentation**: Maintain clear documentation of all dependencies and their licenses.
 
 ## Code Quality Rules
 
