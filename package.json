@@ -1,0 +1,36 @@
+{
+  "name": "web-camera-studio-local",
+  "version": "0.1.0",
+  "description": "Web application for video recording and editing in the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "wasm:build": "cd wasm-video-processor && wasm-pack build --target web --release",
+    "wasm:dev": "cd wasm-video-processor && wasm-pack build --target web --dev",
+    "build:all": "npm run wasm:build && npm run build"
+  },
+  "keywords": [
+    "video",
+    "recording",
+    "editing",
+    "webassembly",
+    "rust",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.19.24",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.10"
+  },
+  "dependencies": {
+    "@shoelace-style/shoelace": "^2.20.1",
+    "localforage": "^1.10.0",
+    "preact": "^10.27.2",
+    "preact-hooks": "^0.0.0-0.0.0"
+  }
+}

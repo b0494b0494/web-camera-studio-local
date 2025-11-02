@@ -1,0 +1,36 @@
+services:
+  web-camera-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      # Development: mount source for hot reload
+      - ./src:/app/src:ro
+      - ./wasm-video-processor:/app/wasm-video-processor:ro
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+
+  # Development service with hot reload
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+      - "35729:35729"  # LiveReload
+    volumes:
+      - ./src:/app/src
+      - ./wasm-video-processor:/app/wasm-video-processor
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./Cargo.toml:/app/Cargo.toml
+      - ./Cargo.lock:/app/Cargo.lock
+    environment:
+      - NODE_ENV=development
+      - RUST_LOG=info
+    command: npm run dev
+    profiles:
+      - dev

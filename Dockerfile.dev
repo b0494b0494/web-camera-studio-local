@@ -1,0 +1,48 @@
+# Development Dockerfile with hot reload
+
+FROM rust:1.75 as rust-dev
+
+# Install wasm-pack
+RUN curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+# Install additional tools
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM node:20-alpine
+
+# Install Rust and wasm-pack in Node image
+RUN apk add --no-cache \
+    rust \
+    cargo \
+    python3 \
+    make \
+    g++ \
+    curl \
+    bash
+
+# Install rustup (required for wasm-pack)
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+# Install wasm-pack
+RUN curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+WORKDIR /app
+
+# Copy package files
+COPY package.json ./
+COPY package-lock.json* ./
+
+# Install Node dependencies
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+# Copy all files for development
+COPY . .
+
+# Expose ports
+EXPOSE 3000 35729
+
+# Default command (can be overridden in docker-compose)
+CMD ["npm", "run", "dev"]

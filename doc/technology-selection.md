@@ -31,7 +31,13 @@ This document provides a detailed analysis of technology choices for the Web Cam
 
 ### 2. TypeScript
 
-**Why not:**
+**Why consider:**
+- Type safety
+- Better IDE support
+- Easier refactoring
+- Can use Rust/WASM modules
+
+**Why not for pure JS:**
 - Requires compilation step (build overhead)
 - Type definitions add complexity
 - Slightly larger bundle after compilation
@@ -42,7 +48,7 @@ This document provides a detailed analysis of technology choices for the Web Cam
 - Build time overhead
 - Runtime: Same as JavaScript (compiled to JS)
 
-**Verdict**: **Not optimal for minimal weight** - Adds build complexity
+**Verdict**: **Good if using WASM** - TypeScript + Rust/WASM combo is powerful
 
 ---
 
@@ -80,20 +86,56 @@ This document provides a detailed analysis of technology choices for the Web Cam
 
 ---
 
-### 5. WebAssembly (Rust/C/C++)
+### 5. TypeScript + Rust/WASM (High Performance Option) ⚡
 
-**Why not:**
+**Why this is powerful:**
+- **Rust performance**: Near-native speed for heavy computation
+- **TypeScript interface**: Type-safe API from TypeScript/JavaScript
+- **Best of both worlds**: Performance where needed, simplicity elsewhere
+- **Pre-compiled WASM**: Rust code compiled to WASM, used from TS/JS
+- **Selective optimization**: Use WASM only for heavy operations (video processing)
+
+**When to use:**
+- Heavy video editing operations (frame processing, encoding)
+- Complex filters and effects
+- Performance-critical paths
+- Large video file processing
+
+**Performance:**
+- Initial load: +WASM binary (~100-500KB for video processing modules)
+- Runtime: Near-native speed (5-10x faster than JS for computation)
+- JS-WASM bridge: Small overhead, but worth it for heavy tasks
+- Memory: Efficient (Rust memory management)
+
+**Build process:**
+- Rust code → WASM (using wasm-pack)
+- TypeScript bindings auto-generated
+- TypeScript code imports and uses WASM module
+
+**Example stack:**
+```
+TypeScript (UI/Logic) → Rust/WASM (Video Processing) → Browser APIs (Recording)
+```
+
+**Verdict**: **Best for performance** - Use when video processing is heavy
+
+---
+
+### 6. Pure WebAssembly (Rust/C/C++)
+
+**Why not for everything:**
 - Complex build process
 - WASM file size overhead
 - JS-WASM bridge overhead
-- Only needed for heavy computation (not our case)
-- Overkill for browser APIs that already exist
+- Overkill for simple operations
+- Browser APIs sufficient for recording/UI
 
 **Performance:**
 - Initial load: +WASM binary size
 - Runtime: Fast but bridge overhead
+- Best used selectively, not for everything
 
-**Verdict**: **Not needed** - Browser APIs are sufficient
+**Verdict**: **Use selectively** - Best for computation-heavy operations
 
 ---
 
@@ -407,7 +449,7 @@ This document provides a detailed analysis of technology choices for the Web Cam
 
 ## Final Technology Stack
 
-### Selected Stack (Lightweight Priority)
+### Option 1: Lightweight Stack (Current Selection) ✅
 
 ```
 Frontend:        HTML5 + Vanilla JavaScript (0KB)
@@ -420,14 +462,51 @@ Backend:         None (0KB)
 Total Overhead:  0KB (only application code)
 ```
 
+**Best for**: Simple editing, fastest load time, zero dependencies
+
+---
+
+### Option 2: High Performance Stack (Recommended for Heavy Editing) ⚡
+
+```
+Frontend:        HTML5 + TypeScript (compiled to JS, ~50KB)
+Recording:       MediaRecorder API (0KB)
+Editing Core:    Rust/WASM modules (~200-500KB)
+  - Frame processing
+  - Video encoding/decoding
+  - Complex filters
+Editing UI:      Canvas API + WebCodecs API (0KB, fallback)
+Storage:         IndexedDB (0KB)
+Build Tool:      wasm-pack (Rust) + tsc (TypeScript)
+Backend:         None (0KB)
+─────────────────────────────────────────
+Total Overhead:  ~250-550KB (WASM + TS compiled output)
+```
+
+**Best for**: Complex video editing, maximum performance, heavy processing
+
+**When to choose:**
+- Need advanced video effects
+- Processing large video files
+- Real-time complex filters
+- Multiple video tracks/compositing
+- Professional editing features
+
+**Trade-offs:**
+- +500KB initial load vs 0KB
+- 5-10x faster processing for heavy operations
+- More complex build process
+- Better performance for computation-heavy tasks
+
 ### Bundle Size Comparison
 
-| Approach | Framework | Recording Library | Editing Library | Total |
-|----------|-----------|-------------------|-----------------|-------|
-| **Our choice** | 0KB | 0KB | 0KB | **~10-20KB** (only app code) |
-| React + RecordRTC | ~130KB | ~50KB | ~30KB | **~210KB+** |
-| Vue + ffmpeg.wasm | ~34KB | 0KB | ~30MB | **~30MB+** |
-| Svelte + Canvas | ~13KB | 0KB | 0KB | **~13KB+** |
+| Approach | Framework | Recording Library | Editing Library | Total | Performance |
+|----------|-----------|-------------------|-----------------|-------|-------------|
+| **Vanilla JS** | 0KB | 0KB | 0KB | **~10-20KB** | Good (native APIs) |
+| **TypeScript + Rust/WASM** | ~50KB | 0KB | ~200-500KB | **~250-550KB** | **Excellent** (5-10x faster) |
+| React + RecordRTC | ~130KB | ~50KB | ~30KB | **~210KB+** | Good |
+| Vue + ffmpeg.wasm | ~34KB | 0KB | ~30MB | **~30MB+** | Slow (WASM but large) |
+| Svelte + Canvas | ~13KB | 0KB | 0KB | **~13KB+** | Good |
 
 ### Performance Metrics
 
@@ -445,13 +524,54 @@ Total Overhead:  0KB (only application code)
 - Processing speed: Similar (same APIs)
 - Development speed: Slower (build step)
 
-## Conclusion
+## Conclusion & Recommendation
 
-**Vanilla JavaScript is the best choice** for this project because:
-1. **Zero dependencies** = smallest possible bundle
-2. **Native APIs** = best performance
+### For Basic Editing: Vanilla JavaScript ✅
+
+**Best choice if:**
+- Simple editing needs (trimming, basic filters)
+- Fastest possible load time required
+- Minimal dependencies preferred
+- Quick development needed
+
+**Why:**
+1. **Zero dependencies** = smallest possible bundle (~10-20KB)
+2. **Native APIs** = good performance for basic operations
 3. **No build step** = fastest development
 4. **Simple deployment** = just upload files
 5. **Full control** = no framework limitations
 
-The browser's native APIs (MediaRecorder, Canvas, WebCodecs) are powerful enough for video recording and basic editing, eliminating the need for heavy frameworks or libraries.
+---
+
+### For Advanced Editing: TypeScript + Rust/WASM ⚡ (Recommended)
+
+**Best choice if:**
+- Complex video editing (multi-track, advanced effects)
+- Large video file processing
+- Real-time complex filters
+- Professional editing features
+- Performance is critical
+
+**Why:**
+1. **Rust performance** = 5-10x faster for computation-heavy tasks
+2. **TypeScript** = type safety and better DX
+3. **Selective optimization** = use WASM only where needed
+4. **Pre-compiled modules** = Rust compiled to WASM, clean TS interface
+5. **Best of both worlds** = performance + developer experience
+
+**Trade-off:**
+- Slightly larger bundle (~250-550KB vs ~10-20KB)
+- Requires build process (wasm-pack + tsc)
+- Worth it for performance-critical operations
+
+### Recommendation
+
+**Start with Vanilla JavaScript**, then migrate to TypeScript + Rust/WASM if:
+- Basic editing becomes too slow
+- Need advanced features that require heavy computation
+- Performance is bottleneck
+
+**Or start with TypeScript + Rust/WASM** if:
+- You know you'll need complex editing from the start
+- Performance is a priority
+- Willing to handle build complexity for better performance

@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+dist
+build
+target
+.wasm-pack
+*.wasm
+.git
+.gitignore
+.env
+.env.local
+.vscode
+.idea
+*.log
+.DS_Store
+coverage
+.nyc_output
