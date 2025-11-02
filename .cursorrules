@@ -49,6 +49,10 @@
 2. **Pre-commit review**: Show the user what changes will be committed (git status, git diff) and ask for confirmation before proceeding.
 3. **User approval required**: Do not use `git commit` or `git add` commands without explicit user confirmation and approval first.
 
+## File Organization Rules
+
+1. **Markdown files location**: All Markdown (.md) files must be placed in the `doc` directory. Do not create .md files in the root directory or other locations unless explicitly requested by the user.
+
 ## General Best Practices
 
 1. **Principle of least privilege**: Grant only necessary permissions and access rights.
