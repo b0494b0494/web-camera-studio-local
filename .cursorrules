@@ -1,0 +1,60 @@
+# Security and Best Practice Rules
+
+## Security Rules
+
+1. **Never hardcode secrets**: Do not commit API keys, passwords, tokens, or any sensitive credentials in code. Use environment variables or secure configuration management.
+
+2. **Avoid dangerous packages**: Do not use packages with known security vulnerabilities (CVSS score > 0). Always check package security before adding dependencies.
+
+3. **Input validation**: Always validate and sanitize user inputs to prevent injection attacks (SQL injection, XSS, command injection, etc.).
+
+4. **Dependency management**: 
+   - Regularly update dependencies to patch security vulnerabilities
+   - Use `npm audit` or similar tools to check for vulnerabilities
+   - Avoid packages with critical vulnerabilities (CVSS 7.0+)
+   - Prefer well-maintained packages with active security updates
+
+5. **Secure defaults**: Use secure defaults for:
+   - HTTP headers (CSP, XSS protection, etc.)
+   - Authentication and session management
+   - File uploads and downloads
+   - CORS configurations
+
+6. **No dangerous operations**: Avoid operations that could compromise system security:
+   - Unsafe eval() or code execution from strings
+   - File system operations without proper permissions
+   - Network requests without validation
+
+## License Compliance
+
+1. **License awareness**: Before adding any dependency, check its license compatibility with the project's license.
+
+2. **No license violations**: Never commit code or dependencies that violate license terms or create legal conflicts.
+
+3. **License documentation**: Maintain clear documentation of all dependencies and their licenses.
+
+## Code Quality Rules
+
+1. **Error handling**: Always implement proper error handling and never expose sensitive information in error messages.
+
+2. **Logging**: Log security-relevant events without exposing sensitive data.
+
+3. **Code review**: Security-sensitive changes should be carefully reviewed before committing.
+
+4. **Testing**: Include security-focused tests for critical functionality.
+
+## Commit Rules
+
+1. **Confirmation before commit**: Always get user confirmation before executing any git commit command. Never commit code automatically without explicit user approval.
+2. **Pre-commit review**: Show the user what changes will be committed (git status, git diff) and ask for confirmation before proceeding.
+3. **User approval required**: Do not use `git commit` or `git add` commands without explicit user confirmation and approval first.
+
+## General Best Practices
+
+1. **Principle of least privilege**: Grant only necessary permissions and access rights.
+
+2. **Defense in depth**: Implement multiple layers of security controls.
+
+3. **Secure by default**: Prefer secure configurations over convenience.
+
+4. **Regular audits**: Regularly review and audit security practices and dependencies.
