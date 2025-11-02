@@ -17,6 +17,7 @@ class App {
         this.initializeUI();
     }
 
+
     private initializeUI(): void {
         const startBtn = document.getElementById('startBtn') as HTMLButtonElement;
         const stopBtn = document.getElementById('stopBtn') as HTMLButtonElement;
@@ -342,9 +343,13 @@ if (document.readyState === 'loading') {
         app = new App();
         // @ts-ignore - Make app available globally for onclick handlers
         (window as any).app = app;
+        // @ts-ignore - Make editor available globally for overlay removal
+        (window as any).editor = app.editor;
     });
 } else {
     app = new App();
     // @ts-ignore - Make app available globally for onclick handlers
     (window as any).app = app;
+    // @ts-ignore - Make editor available globally for overlay removal
+    (window as any).editor = app.editor;
 }

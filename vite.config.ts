@@ -29,4 +29,10 @@ export default defineConfig({
   worker: {
     format: 'es',
   },
+  test: {
+    globals: true,
+    environment: 'happy-dom',
+    setupFiles: ['./tests/setup.ts'],
+    testTimeout: 10000, // 10 seconds for async tests
+  },
 });

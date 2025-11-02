@@ -5,6 +5,7 @@ export class VideoRecorder {
     private previewElement: HTMLVideoElement | null = null;
     private playbackElement: HTMLVideoElement | null = null;
     private isScreenRecording: boolean = false;
+    private isRecording: boolean = false; // ??????????????
 
     constructor() {
         this.previewElement = document.getElementById('preview') as HTMLVideoElement;
@@ -12,8 +13,14 @@ export class VideoRecorder {
     }
 
     async start(mode: 'camera' | 'screen' = 'camera'): Promise<void> {
+        // ??????
+        if (this.isRecording) {
+            throw new Error('Recording is already in progress');
+        }
+
         try {
             this.isScreenRecording = mode === 'screen';
+            this.isRecording = true;
 
             if (mode === 'screen') {
                 await this.startScreenRecording();
@@ -21,6 +28,7 @@ export class VideoRecorder {
                 await this.startCameraRecording();
             }
         } catch (error: any) {
+            this.isRecording = false; // ?????????????
             console.error('Error starting recording:', error);
             throw error;
         }
@@ -227,5 +235,6 @@ export class VideoRecorder {
             this.mediaStream.getTracks().forEach(track => track.stop());
             this.mediaStream = null;
         }
+        this.isRecording = false; // ?????????????????
     }
 }

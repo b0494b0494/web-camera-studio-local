@@ -93,47 +93,128 @@
 
             <section class="editing-section" id="editingSection" style="display: none;">
                 <h2>Editing</h2>
-                <div class="editor-controls">
-                    <div class="control-row">
-                        <sl-range 
-                            id="brightness" 
-                            label="Brightness" 
-                            min="-100" 
-                            max="100" 
-                            value="0"
-                            tooltip="always">
-                        </sl-range>
-                        <span id="brightnessValue" class="value-display">0</span>
-                    </div>
+                
+                <!-- Tab Navigation -->
+                <sl-tab-group placement="top">
+                    <sl-tab slot="nav" panel="filters">Filters</sl-tab>
+                    <sl-tab slot="nav" panel="trimming">Trimming</sl-tab>
+                    <sl-tab slot="nav" panel="overlays">Overlays</sl-tab>
                     
-                    <div class="control-row">
-                        <sl-range 
-                            id="contrast" 
-                            label="Contrast" 
-                            min="-100" 
-                            max="100" 
-                            value="0"
-                            tooltip="always">
-                        </sl-range>
-                        <span id="contrastValue" class="value-display">0</span>
-                    </div>
+                    <!-- Filters Tab -->
+                    <sl-tab-panel name="filters">
+                        <div class="editor-controls">
+                            <div class="control-row">
+                                <sl-range 
+                                    id="brightness" 
+                                    label="Brightness" 
+                                    min="-100" 
+                                    max="100" 
+                                    value="0"
+                                    tooltip="always">
+                                </sl-range>
+                                <span id="brightnessValue" class="value-display">0</span>
+                            </div>
+                            
+                            <div class="control-row">
+                                <sl-range 
+                                    id="contrast" 
+                                    label="Contrast" 
+                                    min="-100" 
+                                    max="100" 
+                                    value="0"
+                                    tooltip="always">
+                                </sl-range>
+                                <span id="contrastValue" class="value-display">0</span>
+                            </div>
+                            
+                            <div class="control-row">
+                                <sl-range 
+                                    id="saturation" 
+                                    label="Saturation" 
+                                    min="-100" 
+                                    max="100" 
+                                    value="0"
+                                    tooltip="always">
+                                </sl-range>
+                                <span id="saturationValue" class="value-display">0</span>
+                            </div>
+                        </div>
+                        <sl-button id="applyEditsBtn" variant="primary" size="large">
+                            <sl-icon name="check-circle" slot="prefix"></sl-icon>
+                            Apply Edits
+                        </sl-button>
+                    </sl-tab-panel>
                     
-                    <div class="control-row">
-                        <sl-range 
-                            id="saturation" 
-                            label="Saturation" 
-                            min="-100" 
-                            max="100" 
-                            value="0"
-                            tooltip="always">
-                        </sl-range>
-                        <span id="saturationValue" class="value-display">0</span>
-                    </div>
-                </div>
-                <sl-button id="applyEditsBtn" variant="primary" size="large">
-                    <sl-icon name="check-circle" slot="prefix"></sl-icon>
-                    Apply Edits
-                </sl-button>
+                    <!-- Trimming Tab -->
+                    <sl-tab-panel name="trimming">
+                        <div class="trimming-controls">
+                            <div class="timeline-container">
+                                <div class="timeline-header">
+                                    <span id="currentTime">00:00</span>
+                                    <span class="time-separator">/</span>
+                                    <span id="duration">00:00</span>
+                                </div>
+                                <div class="timeline-wrapper">
+                                    <div class="timeline-track" id="timelineTrack">
+                                        <div class="timeline-progress" id="timelineProgress"></div>
+                                        <div class="trim-handle trim-start" id="trimStartHandle"></div>
+                                        <div class="trim-handle trim-end" id="trimEndHandle"></div>
+                                        <div class="timeline-scrubber" id="timelineScrubber"></div>
+                                    </div>
+                                </div>
+                                <div class="trim-info">
+                                    <div class="trim-time">
+                                        <label>Start:</label>
+                                        <span id="trimStartTime">00:00</span>
+                                    </div>
+                                    <div class="trim-time">
+                                        <label>End:</label>
+                                        <span id="trimEndTime">00:00</span>
+                                    </div>
+                                    <div class="trim-time">
+                                        <label>Duration:</label>
+                                        <span id="trimDuration">00:00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="trim-actions">
+                                <sl-button id="previewTrimBtn" variant="default" size="medium">
+                                    <sl-icon name="play-circle" slot="prefix"></sl-icon>
+                                    Preview Trim
+                                </sl-button>
+                                <sl-button id="applyTrimBtn" variant="primary" size="medium">
+                                    <sl-icon name="scissors" slot="prefix"></sl-icon>
+                                    Apply Trim
+                                </sl-button>
+                            </div>
+                        </div>
+                    </sl-tab-panel>
+                    
+                    <!-- Overlays Tab -->
+                    <sl-tab-panel name="overlays">
+                        <div class="overlay-controls">
+                            <div class="overlay-tools">
+                                <sl-button id="addTextOverlayBtn" variant="default" size="medium">
+                                    <sl-icon name="type" slot="prefix"></sl-icon>
+                                    Add Text
+                                </sl-button>
+                                <sl-button id="addImageOverlayBtn" variant="default" size="medium">
+                                    <sl-icon name="image" slot="prefix"></sl-icon>
+                                    Add Image
+                                </sl-button>
+                            </div>
+                            <div id="overlayList" class="overlay-list">
+                                <p class="empty-message">No overlays added yet</p>
+                            </div>
+                            <div class="overlay-actions">
+                                <sl-button id="applyOverlaysBtn" variant="primary" size="large">
+                                    <sl-icon name="check-circle" slot="prefix"></sl-icon>
+                                    Apply Overlays
+                                </sl-button>
+                            </div>
+                        </div>
+                    </sl-tab-panel>
+                </sl-tab-group>
             </section>
         </main>
 

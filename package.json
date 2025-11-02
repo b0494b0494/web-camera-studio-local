@@ -10,7 +10,10 @@
     "check": "tsc --noEmit",
     "wasm:build": "cd wasm-video-processor && wasm-pack build --target web --release",
     "wasm:dev": "cd wasm-video-processor && wasm-pack build --target web --dev",
-    "build:all": "npm run wasm:build && npm run build"
+    "build:all": "npm run wasm:build && npm run build",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run"
   },
   "keywords": [
     "video",
@@ -23,9 +26,14 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
     "@types/node": "^20.19.24",
+    "@vitest/ui": "^4.0.6",
+    "happy-dom": "^20.0.10",
     "typescript": "^5.3.3",
-    "vite": "^5.0.10"
+    "vite": "^5.0.10",
+    "vitest": "^4.0.6"
   },
   "dependencies": {
     "@shoelace-style/shoelace": "^2.20.1",
