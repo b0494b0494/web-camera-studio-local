@@ -31,7 +31,7 @@
 
 ## 実モデルでの実行
 ```
-npm run eval -- --provider anthropic --trials 3
-npm run eval:reviewer -- --provider anthropic --trials 3
+npm run eval -- --provider ollama --trials 3
+npm run eval:reviewer -- --provider ollama --trials 3
 ```
-台本実行の目安として、1周はプランナー12件とレビュー7件。実モデルは料金がかかる。
+台本実行の目安として、1周はプランナー12件とレビュー7件。ローカルモデルなので料金はかからない。

@@ -4,7 +4,7 @@
 ## What Changes
 - 編集プラン (トリム・色調整・テキスト) を道具呼び出しで組み立てるエージェント
 - 検証器と、独立した文脈で判定するレビュー用サブエージェントのフィードバックループ
-- Claude API と Ollama を切り替えるローカル中継サーバー
+- ローカルの Ollama につなぐ中継サーバー (有料 API は使わない)
 - プランを1回で書き出すレンダラー
 
 ## Capabilities
@@ -14,4 +14,4 @@
 ### Modified Capabilities
 
 ## Impact
-src/js/agent/*, src/js/render.ts, server/*, index.html。Claude を選ぶと指示文・動画の長さや大きさ・明るさの統計が外部へ送られる。映像と音声は送らない。
+src/js/agent/*, src/js/render.ts, server/*, index.html。指示も映像も外部へ送らない。

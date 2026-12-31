@@ -1,4 +1,4 @@
-// Local relay between the browser app and the model. Keeps the API key off the page.
+// Local relay between the browser app and the model. Holds the prompts and tool definitions.
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { complete, config, ProviderError } from './providers.mjs';
@@ -39,12 +39,11 @@ export function createAgentServer({
                 const c = config();
                 return send(200, {
                     providers: [
-                        { name: 'anthropic', model: c.anthropicModel, available: Boolean(c.anthropicKey) },
                         { name: 'ollama', model: c.ollamaModel, available: await ollamaUp(c.ollamaUrl) },
                     ],
                 });
             }
-            const provider = /^\/api\/agent\/(anthropic|ollama)$/.exec(request.url ?? '')?.[1];
+            const provider = request.url === '/api/agent/ollama';
             if (request.method !== 'POST' || !provider) return send(404, { error: 'not found' });
             // The custom header forces a CORS preflight, which this server never approves.
             if (request.headers['x-studio-agent'] !== '1' || !request.headers['content-type']?.startsWith('application/json')) {
@@ -61,7 +60,7 @@ export function createAgentServer({
             }
             const abort = new AbortController();
             response.on('close', () => abort.abort());
-            send(200, await run(provider, role, messages, abort.signal));
+            send(200, await run(role, messages, abort.signal));
         } catch (error) {
             if (error.status) return send(error.status, { error: error.message });
             console.error('agent request failed:', error.message);

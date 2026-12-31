@@ -4,7 +4,7 @@
 ## What Changes
 - src を domain / agent / media / storage / ui に分け、依存の向きをテストで固定する
 - 書き出しを1本にまとめる
-- 層ごとのゲート、レビュー担当、Anthropic の security review (MIT) を追加する
+- 層ごとのゲート、レビュー担当、Anthropic の security review コマンド (MIT) を取り込む (有料の CI 実行はしない)
 - eval に分類、holdout、ベースライン、レビュー担当の評価を追加する
 
 ## Capabilities

@@ -7,7 +7,7 @@ A web application for video recording and editing in the browser, built with Typ
 - **Frontend**: TypeScript + HTML5
 - **Video Recording**: MediaRecorder API
 - **Video Processing**: Canvas + MediaRecorder (the Rust/WASM crate is not wired into the app yet)
-- **AI Editor**: edit by instruction with Claude or a local Ollama model, see [doc/agentic-harness.md](doc/agentic-harness.md)
+- **AI Editor**: edit by instruction with a local Ollama model (free, nothing leaves your machine), see [doc/agentic-harness.md](doc/agentic-harness.md)
 - **Storage**: IndexedDB
 - **Build**: Vite + wasm-pack
 

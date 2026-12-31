@@ -2,14 +2,13 @@
 
 ## 使い方
 1. 中継サーバーを起動する: `npm run agent`
-   - Claude: 起動する端末で `ANTHROPIC_API_KEY` を設定しておく (モデルは `ANTHROPIC_MODEL`、既定 `claude-opus-5-6`)
-   - ローカル: Ollama を起動する (モデルは `OLLAMA_MODEL`、既定 `qwen3:8b`)
+   - Ollama を起動する (無料、ローカル。モデルは `OLLAMA_MODEL`、既定 `qwen3:8b`)
 2. 別の端末で `npm run dev`
 3. 録画を止めると「AI Editor」が出る。指示 → プラン確認 → 「書き出す」
 
-Docker の場合は `docker compose up --build`。鍵は環境変数で渡し、ファイルに書かない。
+Docker の場合は `docker compose up --build`。
 
-Claude を選ぶと、指示文・動画の長さと大きさ・明るさの数値・編集プランが外部へ送られる。映像と音声は送らない。
+指示も映像も外部へ送らない。有料の API は使わない。
 
 ## アプリ内の仕組み
 指示 → プランナー (道具呼び出し) → 検証器 → レビュー用サブエージェント → 利用者の承認 → 書き出し
@@ -25,10 +24,9 @@ Claude を選ぶと、指示文・動画の長さと大きさ・明るさの数�
 | 1-3 | 終了前の `gate --quick`: 型、層、テスト、eval (hook) | 直すまで終われない (1回) |
 | 1-4 | `npm run gate`: 上に加えてビルドと依存監査 | 非ゼロで終了 |
 | 5 | `/review-loop`: 仕様・セキュリティ・構成のレビュー担当を並列実行し、直して再実行 (最大3周) | 指摘を修正 |
-| 6 | CI: `verify` と Anthropic の security review action | PR が失敗、指摘がコメントされる |
+| 6 | CI: `verify` | PR が失敗 |
 
 - 5 の準備: `sh scripts/install-claude-harness.sh` で `.claude/` にコピーする
-- 6 の security review には GitHub の secret `ANTHROPIC_API_KEY` が必要 (料金がかかる)。未設定なら何もしない
 - 取り込んだ公式コマンドと出所は `harness/vendor/` にある
 
 eval の設計は [eval-design.md](eval-design.md)、構成は [architecture.md](architecture.md)。

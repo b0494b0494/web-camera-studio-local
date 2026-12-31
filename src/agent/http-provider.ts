@@ -1,7 +1,7 @@
 import type { Completion, Provider } from './ports.ts';
 
 export interface ProviderStatus {
-    name: 'anthropic' | 'ollama';
+    name: 'ollama';
     model: string;
     available: boolean;
 }

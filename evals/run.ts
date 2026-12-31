@@ -1,6 +1,6 @@
 /**
  * npm run eval                                        scripted model (tests the harness only)
- * npm run eval -- --provider anthropic --trials 3     real model (costs money for anthropic)
+ * npm run eval -- --provider ollama --trials 3        real local model (free)
  * npm run eval -- --suite reviewer --provider ...     the reviewer subagent on its own
  * --split dev|holdout|all   --case <id>   --min-pass 0.8   --save-baseline
  */
@@ -55,10 +55,10 @@ const scriptedReviewer = (testCase: ReviewerCase): Provider => ({
 });
 
 async function real(): Promise<Provider> {
-    if (name !== 'anthropic' && name !== 'ollama') throw new Error(`unknown provider: ${name}`);
+    if (name !== 'ollama') throw new Error(`unknown provider: ${name}`);
     // @ts-ignore - plain JavaScript module
     const { complete } = await import('../server/providers.mjs');
-    return { complete: (role, messages, signal) => complete(name, role, messages, signal) };
+    return { complete: complete as Provider["complete"] };
 }
 
 /** Counts turns and tokens without the harness having to know about evals. */

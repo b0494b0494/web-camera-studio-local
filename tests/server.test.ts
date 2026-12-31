@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 // @ts-ignore - plain JavaScript module
 import { createAgentServer } from '../server/agent-server.mjs';
 // @ts-ignore - plain JavaScript module
-import { anthropicRequest, anthropicCompletion, ollamaRequest } from '../server/providers.mjs';
+import { ollamaRequest, ollamaCompletion } from '../server/providers.mjs';
 
 const run = vi.fn(async () => ({ text: 'ok', toolCalls: [], stop: 'end' }));
 const server = createAgentServer({ run: run as any });
@@ -17,7 +17,7 @@ beforeAll(async () => {
 afterAll(() => void server.close());
 
 const post = (headers: Record<string, string>, body: unknown = { role: 'planner', messages: [{ role: 'user', text: 'hi' }] }) =>
-    fetch(`${base}/api/agent/anthropic`, { method: 'POST', headers, body: JSON.stringify(body) });
+    fetch(`${base}/api/agent/ollama`, { method: 'POST', headers, body: JSON.stringify(body) });
 const good = { 'content-type': 'application/json', 'x-studio-agent': '1' };
 
 describe('agent server', () => {
@@ -33,23 +33,25 @@ describe('agent server', () => {
         expect(run).toHaveBeenCalledOnce();
     });
 
-    it('builds requests with server-owned tools and replays model content unchanged', () => {
-        const raw = [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'tool_use', id: '1', name: 'finish', input: {} }];
-        const messages = [
+    it('builds requests with server-owned tools and replays model messages unchanged', () => {
+        const raw = { role: 'assistant', content: '', tool_calls: [{ function: { name: 'finish', arguments: {} } }] };
+        const request = ollamaRequest('planner', [
             { role: 'user', text: 'u' },
             { role: 'assistant', text: '', toolCalls: [], raw },
             { role: 'tool', results: [{ id: '1', name: 'finish', content: 'no', isError: true }] },
-        ];
-        const request = anthropicRequest('planner', messages, 'm');
-        expect(request.messages[1].content).toBe(raw);
-        expect(request.messages[2].content[0]).toMatchObject({ tool_use_id: '1', is_error: true });
-        expect(request.tools.every((t: any) => t.strict && t.input_schema.additionalProperties === false)).toBe(true);
-        expect(ollamaRequest('reviewer', [messages[0]], 'm').messages[0].role).toBe('system');
+        ], 'm');
+        expect(request.messages[0].role).toBe('system');
+        expect(request.messages[2]).toBe(raw);
+        expect(request.messages[3]).toEqual({ role: 'tool', tool_name: 'finish', content: 'ERROR: no' });
+        expect(request.tools.some((t: any) => t.function.name === 'finish')).toBe(true);
     });
 
-    it('exposes tool calls only on a complete tool_use stop', () => {
-        const content = [{ type: 'tool_use', id: '1', name: 'finish', input: {} }];
-        expect(anthropicCompletion({ content, stop_reason: 'tool_use' }).toolCalls).toHaveLength(1);
-        expect(anthropicCompletion({ content, stop_reason: 'max_tokens' })).toMatchObject({ toolCalls: [], stop: 'truncated' });
+    it('does not offer a paid provider', async () => {
+        const response = await fetch(`${base}/api/agent/anthropic`, { method: 'POST', headers: good, body: '{}' });
+        expect(response.status).toBe(404);
+    });
+
+    it('reports a cut-off reply as truncated', () => {
+        expect(ollamaCompletion({ message: { content: '' }, done_reason: 'length' }).stop).toBe('truncated');
     });
 });

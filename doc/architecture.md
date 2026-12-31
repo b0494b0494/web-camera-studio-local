@@ -7,7 +7,7 @@ src/
   media/     録画、動画情報の取得、書き出し (ブラウザ API)
   storage/   IndexedDB
   ui/        画面
-server/      モデルへの中継 (鍵はここだけ)
+server/      ローカルモデルへの中継
 evals/       モデルとレビュー担当の評価
 tests/       単体テストと層のテスト
 harness/     Claude Code 用のレビュー担当と、取り込んだ公式コマンド

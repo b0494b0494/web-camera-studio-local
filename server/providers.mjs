@@ -1,4 +1,5 @@
-// Turns the app's neutral messages into Claude API or Ollama requests.
+// Turns the app's neutral messages into requests for a local Ollama.
+// Only local models are supported, so running the app never costs money.
 // System prompts and tool definitions live here, not in the request from the browser.
 import { readFileSync } from 'node:fs';
 
@@ -7,18 +8,16 @@ const TOOLS = load('tools');
 const PROMPTS = load('prompts');
 
 export const config = () => ({
-    anthropicKey: process.env.ANTHROPIC_API_KEY || '',
-    anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-6',
     ollamaUrl: process.env.OLLAMA_URL || 'http://127.0.0.1:11434',
     ollamaModel: process.env.OLLAMA_MODEL || 'qwen3:8b',
 });
 
 export class ProviderError extends Error {}
 
-async function post(url, headers, body, signal) {
+async function post(url, body, signal) {
     const response = await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...headers },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.any([AbortSignal.timeout(170_000), ...(signal ? [signal] : [])]),
     }).catch(() => {
@@ -29,42 +28,6 @@ async function post(url, headers, body, signal) {
         throw new ProviderError(`model server returned ${response.status}`);
     }
     return response.json();
-}
-
-export function anthropicRequest(role, messages, model) {
-    return {
-        model,
-        max_tokens: 8000,
-        output_config: { effort: 'medium' },
-        fallbacks: 'default',
-        system: [{ type: 'text', text: PROMPTS[role], cache_control: { type: 'ephemeral' } }],
-        tools: TOOLS[role].map(tool => ({ ...tool, strict: true })),
-        messages: messages.map(m => {
-            if (m.role === 'user') return { role: 'user', content: m.text };
-            if (m.role === 'assistant') return { role: 'assistant', content: m.raw };
-            return {
-                role: 'user',
-                content: m.results.map(r => ({ type: 'tool_result', tool_use_id: r.id, content: r.content, is_error: r.isError })),
-            };
-        }),
-    };
-}
-
-export function anthropicCompletion(data) {
-    const blocks = data.content ?? [];
-    const stops = { tool_use: 'tool_use', end_turn: 'end', refusal: 'refusal' };
-    return {
-        text: blocks.filter(b => b.type === 'text').map(b => b.text).join('\n'),
-        toolCalls: data.stop_reason === 'tool_use'
-            ? blocks.filter(b => b.type === 'tool_use').map(b => ({ id: b.id, name: b.name, input: b.input }))
-            : [],
-        raw: blocks,
-        usage: {
-            input: (data.usage?.input_tokens ?? 0) + (data.usage?.cache_read_input_tokens ?? 0) + (data.usage?.cache_creation_input_tokens ?? 0),
-            output: data.usage?.output_tokens ?? 0,
-        },
-        stop: stops[data.stop_reason] ?? 'truncated',
-    };
 }
 
 export function ollamaRequest(role, messages, model) {
@@ -99,16 +62,7 @@ export function ollamaCompletion(data) {
     };
 }
 
-export async function complete(provider, role, messages, signal) {
+export async function complete(role, messages, signal) {
     const c = config();
-    if (provider === 'anthropic') {
-        if (!c.anthropicKey) throw new ProviderError('ANTHROPIC_API_KEY is not set');
-        const headers = {
-            'x-api-key': c.anthropicKey,
-            'anthropic-version': '2023-06-01',
-            'anthropic-beta': 'server-side-fallback-2026-07-01',
-        };
-        return anthropicCompletion(await post('https://api.anthropic.com/v1/messages', headers, anthropicRequest(role, messages, c.anthropicModel), signal));
-    }
-    return ollamaCompletion(await post(`${c.ollamaUrl}/api/chat`, {}, ollamaRequest(role, messages, c.ollamaModel), signal));
+    return ollamaCompletion(await post(`${c.ollamaUrl}/api/chat`, ollamaRequest(role, messages, c.ollamaModel), signal));
 }

@@ -10,7 +10,6 @@ export interface PanelHost {
 }
 
 const PRIVACY: Record<ProviderStatus['name'], string> = {
-    anthropic: '指示文、動画の長さ・大きさ・明るさの数値、編集プランが Anthropic に送られます。映像と音声は送られません。',
     ollama: 'ローカルの Ollama で処理します。',
 };
 
