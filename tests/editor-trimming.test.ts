@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoEditor } from '../src/js/editor';
+import { VideoEditor } from '../src/ui/editor.ts';
+import { renderVideo } from '../src/media/render.ts';
+
+vi.mock('../src/media/render.ts', () => ({ renderVideo: vi.fn() }));
 
 describe('VideoEditor - Trimming', () => {
   let editor: VideoEditor;
@@ -218,69 +221,23 @@ describe('VideoEditor - Trimming', () => {
       consoleWarnSpy.mockRestore();
     });
 
-    it('should disable buttons during trim processing', async () => {
-      const playback = document.getElementById('playback') as HTMLVideoElement;
-      if (playback) {
-        playback.dispatchEvent(new Event('loadedmetadata'));
-      }
-
-      (editor as any).currentVideo = playback;
+    it('should keep buttons disabled until the trim export finishes', async () => {
+      let finish: (blob: Blob) => void = () => {};
+      vi.mocked(renderVideo).mockReturnValueOnce(new Promise<Blob>(resolve => (finish = resolve)));
+      (editor as any).currentVideo = document.getElementById('playback');
       (editor as any).trimStart = 10;
       (editor as any).trimEnd = 30;
-
       const applyTrimBtn = document.getElementById('applyTrimBtn') as any;
-      const previewTrimBtn = document.getElementById('previewTrimBtn') as any;
 
-      // Mock MediaRecorder and Canvas for trim processing
-      (global as any).MediaRecorder = class MockMediaRecorder {
-        state = 'inactive';
-        start() { this.state = 'recording'; }
-        stop() {}
-        onstop: (() => void) | null = null;
-        onerror: ((e: Event) => void) | null = null;
-        ondataavailable: ((e: BlobEvent) => void) | null = null;
-        addEventListener() {}
-      };
-      (global.MediaRecorder as any).isTypeSupported = () => true;
+      const trim = (editor as any).applyTrim();
+      expect(applyTrimBtn.disabled).toBe(true);
+      expect((editor as any).isProcessing).toBe(true);
+      expect(vi.mocked(renderVideo).mock.lastCall![1]).toEqual({ start: 10, end: 30, filters: undefined });
 
-      // Mock canvas
-      const canvas = {
-        width: 640,
-        height: 480,
-        getContext: () => ({
-          drawImage: vi.fn(),
-          getImageData: () => ({ data: new Uint8ClampedArray(640 * 480 * 4) }),
-          putImageData: vi.fn(),
-        }),
-        captureStream: () => ({
-          addTrack: vi.fn(),
-          getVideoTracks: () => [],
-          getAudioTracks: () => [],
-        }),
-      };
-      document.createElement = vi.fn((tag: string) => {
-        if (tag === 'canvas') return canvas as any;
-        return document.createElement(tag);
-      });
-
-      // Start trim processing (will fail but we can check button states)
-      try {
-        const trimPromise = (editor as any).applyTrim();
-        
-        // Check buttons are disabled during processing
-        await new Promise(resolve => setTimeout(resolve, 5));
-        expect(applyTrimBtn.disabled).toBe(true);
-        if (previewTrimBtn) {
-          expect(previewTrimBtn.disabled).toBe(true);
-        }
-        
-        await trimPromise;
-      } catch (error) {
-        // Expected to fail in test environment
-      }
-
-      // Buttons should be re-enabled after processing (or stay disabled if failed)
-      await new Promise(resolve => setTimeout(resolve, 50));
+      finish(new Blob(['out']));
+      await trim;
+      expect(applyTrimBtn.disabled).toBe(false);
+      expect((editor as any).isProcessing).toBe(false);
     });
   });
 });

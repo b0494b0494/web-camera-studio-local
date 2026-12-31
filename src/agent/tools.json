@@ -1,0 +1,177 @@
+{
+  "planner": [
+    {
+      "name": "get_video_info",
+      "description": "Duration, frame size and sampled brightness of the source video.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_plan",
+      "description": "The current edit plan.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_trim",
+      "description": "Keep only the range [start, end] of the source video, in seconds.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "clear_trim",
+      "description": "Remove the trim so the whole video is kept.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_filters",
+      "description": "Colour adjustment. Each value is -100 to 100 and 0 means unchanged. All three are replaced.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "brightness": {
+            "type": "number"
+          },
+          "contrast": {
+            "type": "number"
+          },
+          "saturation": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "brightness",
+          "contrast",
+          "saturation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_text",
+      "description": "Show a caption between start and end, in seconds of the SOURCE video (before trimming).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "top",
+              "center",
+              "bottom"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "position",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_text",
+      "description": "Delete a caption by id.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "finish",
+      "description": "Declare the plan complete. The plan is then verified and reviewed.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "reviewer": [
+    {
+      "name": "submit_review",
+      "description": "Report whether the plan does what the instruction asked.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "approved",
+          "issues"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

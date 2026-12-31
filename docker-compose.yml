@@ -4,33 +4,33 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8080:80"
-    volumes:
-      # Development: mount source for hot reload
-      - ./src:/app/src:ro
-      - ./wasm-video-processor:/app/wasm-video-processor:ro
-    environment:
-      - NODE_ENV=development
+      - "127.0.0.1:8080:80"
     restart: unless-stopped
 
-  # Development service with hot reload
+  # AI editor relay. Reachable only through the web services, never published.
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    environment:
+      - HOST=0.0.0.0
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-}
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+    restart: unless-stopped
+
   dev:
     build:
       context: .
       dockerfile: Dockerfile.dev
     ports:
-      - "3000:3000"
-      - "35729:35729"  # LiveReload
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./src:/app/src
-      - ./wasm-video-processor:/app/wasm-video-processor
-      - ./package.json:/app/package.json
-      - ./tsconfig.json:/app/tsconfig.json
-      - ./Cargo.toml:/app/Cargo.toml
-      - ./Cargo.lock:/app/Cargo.lock
+      - ./index.html:/app/index.html
     environment:
-      - NODE_ENV=development
-      - RUST_LOG=info
-    command: npm run dev
+      - DEV_HOST=0.0.0.0
+      - AGENT_URL=http://agent:8787
     profiles:
       - dev

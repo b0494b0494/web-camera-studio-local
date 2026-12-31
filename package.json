@@ -7,13 +7,21 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "check": "tsc --noEmit",
+    "check": "tsc",
     "wasm:build": "cd wasm-video-processor && wasm-pack build --target web --release",
     "wasm:dev": "cd wasm-video-processor && wasm-pack build --target web --dev",
     "build:all": "npm run wasm:build && npm run build",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "predev": "node scripts/copy-icons.mjs",
+    "prebuild": "node scripts/copy-icons.mjs",
+    "agent": "node server/agent-server.mjs",
+    "eval": "node evals/run.ts",
+    "audit": "npm audit --audit-level=moderate",
+    "verify": "node scripts/gate.mjs",
+    "eval:reviewer": "node evals/run.ts --suite reviewer",
+    "gate": "node scripts/gate.mjs"
   },
   "keywords": [
     "video",
@@ -27,18 +35,19 @@
   "license": "MIT",
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@types/node": "^20.19.24",
-    "@vitest/ui": "^4.0.6",
-    "happy-dom": "^20.0.10",
-    "typescript": "^5.3.3",
-    "vite": "^5.0.10",
-    "vitest": "^4.0.6"
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/node": "^26.6.12",
+    "@vitest/ui": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@shoelace-style/shoelace": "^2.20.1",
-    "localforage": "^1.10.0",
-    "preact": "^10.27.2",
-    "preact-hooks": "^0.0.0-0.0.0"
+    "localforage": "^1.10.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

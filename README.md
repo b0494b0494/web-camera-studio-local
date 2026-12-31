@@ -6,14 +6,15 @@ A web application for video recording and editing in the browser, built with Typ
 
 - **Frontend**: TypeScript + HTML5
 - **Video Recording**: MediaRecorder API
-- **Video Processing**: Rust compiled to WebAssembly
+- **Video Processing**: Canvas + MediaRecorder (the Rust/WASM crate is not wired into the app yet)
+- **AI Editor**: edit by instruction with Claude or a local Ollama model, see [doc/agentic-harness.md](doc/agentic-harness.md)
 - **Storage**: IndexedDB
 - **Build**: Vite + wasm-pack
 
 ## Prerequisites
 
 - Docker and Docker Compose
-- (For local development without Docker) Node.js 20+, Rust, wasm-pack
+- (For local development without Docker) Node.js 24+ (Rust and wasm-pack only for the optional WASM crate)
 
 ## Quick Start
 
@@ -37,8 +38,8 @@ Access the application:
 # Install dependencies
 npm install
 
-# Build WASM module
-npm run wasm:build
+# Start the AI editor relay (optional, separate terminal)
+npm run agent
 
 # Start development server
 npm run dev
@@ -77,6 +78,7 @@ npm run wasm:dev        # Development build
 ```bash
 npm run build           # Production build
 npm run check           # Type check only
+npm run verify          # Types, tests, evals, build, dependency audit
 ```
 
 ### Full Build

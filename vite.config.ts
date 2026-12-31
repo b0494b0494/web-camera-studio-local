@@ -1,9 +1,10 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   server: {
     port: 3000,
-    host: true,
+    host: process.env.DEV_HOST ?? 'localhost',
+    proxy: { '/api': process.env.AGENT_URL ?? 'http://127.0.0.1:8787' },
     strictPort: true,
     watch: {
       usePolling: true,
@@ -12,22 +13,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
-    rollupOptions: {
-      output: {
-        manualChunks: undefined,
-      },
-    },
-  },
-  optimizeDeps: {
-    exclude: ['wasm-video-processor'],
-  },
-  resolve: {
-    alias: {
-      // Allow WASM module to be optional
-    },
-  },
-  worker: {
-    format: 'es',
   },
   test: {
     globals: true,

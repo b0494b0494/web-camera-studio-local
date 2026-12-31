@@ -1,0 +1,8 @@
+# Local relay for the AI editor. No npm dependencies.
+FROM node:26-alpine
+WORKDIR /app
+COPY server/ ./server/
+COPY src/agent/tools.json src/agent/prompts.json ./src/agent/
+USER node
+EXPOSE 8787
+CMD ["node", "server/agent-server.mjs"]

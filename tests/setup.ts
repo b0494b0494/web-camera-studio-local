@@ -63,30 +63,33 @@ class MockMediaRecorder {
 global.URL.createObjectURL = vi.fn((blob: Blob) => `blob:${blob.size}`) as any;
 global.URL.revokeObjectURL = vi.fn();
 
-// Mock HTMLVideoElement properties
-Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', {
-  get: function() { return 640; },
-  configurable: true,
-});
+// Tests that run in the node environment have no DOM.
+if (typeof HTMLVideoElement !== 'undefined') {
+  // Mock HTMLVideoElement properties
+  Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', {
+    get: function() { return 640; },
+    configurable: true,
+  });
 
-Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', {
-  get: function() { return 480; },
-  configurable: true,
-});
+  Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', {
+    get: function() { return 480; },
+    configurable: true,
+  });
 
-Object.defineProperty(HTMLVideoElement.prototype, 'duration', {
-  get: function() { return 10; },
-  configurable: true,
-});
+  Object.defineProperty(HTMLVideoElement.prototype, 'duration', {
+    get: function() { return 10; },
+    configurable: true,
+  });
 
-Object.defineProperty(HTMLVideoElement.prototype, 'currentTime', {
-  get: function() { return 0; },
-  set: function() {},
-  configurable: true,
-});
+  Object.defineProperty(HTMLVideoElement.prototype, 'currentTime', {
+    get: function() { return 0; },
+    set: function() {},
+    configurable: true,
+  });
+}
 
 // Cleanup after each test
 afterEach(() => {
   // DOM cleanup is handled by happy-dom automatically
-  document.body.innerHTML = '';
+  if (typeof document !== 'undefined') document.body.innerHTML = '';
 });

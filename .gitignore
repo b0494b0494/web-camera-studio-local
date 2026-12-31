@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build outputs
 dist/
@@ -34,6 +33,10 @@ yarn-error.log*
 # Coverage
 coverage/
 .nyc_output/
+
+# Generated
+public/shoelace/
+evals/results/
 
 # Temporary files
 *.tmp

@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoEditor } from '../src/js/editor';
+import { VideoEditor } from '../src/ui/editor.ts';
+import { renderVideo } from '../src/media/render.ts';
+
+vi.mock('../src/media/render.ts', () => ({ renderVideo: vi.fn(async () => new Blob(['out'])) }));
 
 describe('VideoEditor - Overlays', () => {
   let editor: VideoEditor;
@@ -713,423 +716,47 @@ describe('VideoEditor - Overlays', () => {
   });
 
   describe('Overlay Application', () => {
-    it('should apply overlays to video and create new blob', async () => {
-      const playback = document.getElementById('playback') as HTMLVideoElement;
-      if (playback) {
-        Object.defineProperty(playback, 'videoWidth', {
-          get: () => 640,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'videoHeight', {
-          get: () => 480,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'duration', {
-          get: () => 10,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'currentTime', {
-          get: () => 0,
-          set: vi.fn(),
-          configurable: true,
-        });
-        playback.play = vi.fn().mockResolvedValue(undefined);
-        playback.pause = vi.fn();
-        (editor as any).currentVideo = playback;
-      }
+    const load = () => {
+      (editor as any).currentVideo = document.getElementById('playback');
+    };
 
-      // Add overlay
-      (editor as any).overlays = [{
-        id: 'test-overlay-1',
-        type: 'text',
-        content: 'Test Overlay',
-        x: 50,
-        y: 50,
-        startTime: 0,
-        endTime: 10,
-      }];
-
-      // Mock canvas
-      const mockCtx = {
-        drawImage: vi.fn(),
-        fillText: vi.fn(),
-        strokeText: vi.fn(),
-        font: '',
-        fillStyle: '',
-        strokeStyle: '',
-        lineWidth: 0,
-        getImageData: () => ({ data: new Uint8ClampedArray(640 * 480 * 4) }),
-        putImageData: vi.fn(),
-      };
-
-      const mockCanvas = {
-        width: 640,
-        height: 480,
-        getContext: vi.fn(() => mockCtx),
-        captureStream: vi.fn(() => ({
-          addTrack: vi.fn(),
-          getVideoTracks: () => [],
-          getAudioTracks: () => [],
-        })),
-      };
-
-      // Mock MediaRecorder
-      const mockChunks: Blob[] = [];
-      const mockMediaRecorder = {
-        state: 'inactive',
-        start: vi.fn(() => {
-          mockMediaRecorder.state = 'recording';
-          setTimeout(() => {
-            if (mockMediaRecorder.ondataavailable) {
-              mockMediaRecorder.ondataavailable({ data: new Blob(['chunk']) } as BlobEvent);
-            }
-          }, 10);
-        }),
-        stop: vi.fn(() => {
-          mockMediaRecorder.state = 'inactive';
-          if (mockMediaRecorder.onstop) {
-            mockMediaRecorder.onstop();
-          }
-        }),
-        ondataavailable: null as ((event: BlobEvent) => void) | null,
-        onstop: null as (() => void) | null,
-        onerror: null as ((event: Event) => void) | null,
-      };
-
-      class MockMediaRecorder2 {
-        state = 'inactive';
-        start = mockMediaRecorder.start;
-        stop = mockMediaRecorder.stop;
-        ondataavailable = null;
-        onstop = null;
-        constructor(stream: any, options?: any) {
-          return mockMediaRecorder;
-        }
-        static isTypeSupported = vi.fn(() => true);
-      }
-
-      (global as any).MediaRecorder = MockMediaRecorder2 as any;
-
-      const originalCreateElement = document.createElement.bind(document);
-      (document.createElement as any) = vi.fn((tagName: string) => {
-        if (tagName === 'canvas') {
-          return mockCanvas as any;
-        }
-        return originalCreateElement(tagName);
-      });
-
-      // Mock requestAnimationFrame
-      const originalRAF = global.requestAnimationFrame || (() => 1);
-      (global as any).requestAnimationFrame = vi.fn((callback: FrameRequestCallback) => {
-        setTimeout(() => callback(performance.now()), 0);
-        return 1;
-      });
-
-      // Mock renderOverlaysOnCanvas to resolve immediately
-      const originalRenderOverlays = (editor as any).renderOverlaysOnCanvas;
-      (editor as any).renderOverlaysOnCanvas = vi.fn().mockResolvedValue(undefined);
-
-      // Apply overlays - this starts async process
-      const resultPromise = (editor as any).applyOverlays();
-
-      // Trigger loadeddata event to start processing
-      setTimeout(() => {
-        playback.dispatchEvent(new Event('loadeddata'));
-      }, 5);
-
-      // Make video end immediately to stop drawFrame loop
-      setTimeout(() => {
-        // Set currentTime to exceed duration so drawFrame stops immediately
-        Object.defineProperty(playback, 'currentTime', {
-          get: () => 11, // Exceeds duration (10)
-          set: vi.fn(),
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'ended', {
-          get: () => true,
-          configurable: true,
-        });
-      }, 20);
-
-      // Wait for async operations
-      await new Promise(resolve => setTimeout(resolve, 60));
-
-      const result = await resultPromise;
-
-      // Should create blob
-      expect(result).toBeInstanceOf(Blob);
-      expect(mockMediaRecorder.start).toHaveBeenCalled();
-
-      // Restore
-      document.createElement = originalCreateElement;
-      (editor as any).renderOverlaysOnCanvas = originalRenderOverlays;
-      if (originalRAF) {
-        (global as any).requestAnimationFrame = originalRAF;
-      }
-    });
-
-    it('should handle video without overlays', async () => {
-      const playback = document.getElementById('playback') as HTMLVideoElement;
-      if (playback) {
-        Object.defineProperty(playback, 'videoWidth', {
-          get: () => 640,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'videoHeight', {
-          get: () => 480,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'duration', {
-          get: () => 10,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'readyState', {
-          get: () => 4,
-          configurable: true,
-        });
-        (editor as any).currentVideo = playback;
-      }
-
-      // No overlays
-      (editor as any).overlays = [];
-
-      // Mock canvas and MediaRecorder
-      const mockCtx = {
-        drawImage: vi.fn(),
-        getImageData: () => ({ data: new Uint8ClampedArray(640 * 480 * 4) }),
-        putImageData: vi.fn(),
-      };
-
-      const mockCanvas = {
-        width: 640,
-        height: 480,
-        getContext: vi.fn(() => mockCtx),
-        captureStream: vi.fn(() => ({
-          getVideoTracks: () => [],
-          getAudioTracks: () => [],
-        })),
-      };
-
-      const originalRAF = global.requestAnimationFrame;
-      (global as any).requestAnimationFrame = vi.fn((callback: FrameRequestCallback) => {
-        setTimeout(() => callback(performance.now()), 0);
-        return 1;
-      });
-
-      let currentTimeValue = 0;
-      Object.defineProperty(playback, 'currentTime', {
-        get: () => currentTimeValue,
-        set: (value: number) => {
-          currentTimeValue = value;
-        },
-        configurable: true,
-      });
-
-      Object.defineProperty(playback, 'ended', {
-        get: () => currentTimeValue >= 10,
-        configurable: true,
-      });
-
-      const mockMediaRecorder = {
-        state: 'inactive',
-        start: vi.fn(() => {
-          mockMediaRecorder.state = 'recording';
-          setTimeout(() => {
-            if (mockMediaRecorder.onstop) {
-              mockMediaRecorder.onstop();
-            }
-          }, 20);
-        }),
-        stop: vi.fn(),
-        ondataavailable: null as ((event: BlobEvent) => void) | null,
-        onstop: null as (() => void) | null,
-      };
-
-      class MockMediaRecorder2 {
-        state = 'inactive';
-        start = mockMediaRecorder.start;
-        stop = mockMediaRecorder.stop;
-        ondataavailable = null;
-        onstop = null;
-        constructor(stream: any, options?: any) {
-          return mockMediaRecorder;
-        }
-        static isTypeSupported = vi.fn(() => true);
-      }
-
-      (global as any).MediaRecorder = MockMediaRecorder2 as any;
-
-      const originalCreateElement = document.createElement.bind(document);
-      (document.createElement as any) = vi.fn((tagName: string) => {
-        if (tagName === 'canvas') {
-          return mockCanvas as any;
-        }
-        return originalCreateElement(tagName);
-      });
-
-      const originalRenderOverlays = (editor as any).renderOverlaysOnCanvas;
-      (editor as any).renderOverlaysOnCanvas = vi.fn().mockResolvedValue(undefined);
-
-      // Apply (no overlays, but should still process video)
-      const resultPromise = (editor as any).applyOverlays();
-      await new Promise(resolve => setTimeout(resolve, 50));
-      const result = await resultPromise;
-
-      // Should still create blob even without overlays
-      expect(result).toBeInstanceOf(Blob);
-
-      // Restore
-      document.createElement = originalCreateElement;
-      (editor as any).renderOverlaysOnCanvas = originalRenderOverlays;
-      (global as any).requestAnimationFrame = originalRAF;
-    });
-
-    it('should only render overlays within time range during application', async () => {
-      const playback = document.getElementById('playback') as HTMLVideoElement;
-      if (playback) {
-        Object.defineProperty(playback, 'videoWidth', {
-          get: () => 640,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'videoHeight', {
-          get: () => 480,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'duration', {
-          get: () => 20,
-          configurable: true,
-        });
-        Object.defineProperty(playback, 'currentTime', {
-          get: () => 0,
-          set: vi.fn(),
-          configurable: true,
-        });
-        playback.play = vi.fn().mockResolvedValue(undefined);
-        playback.pause = vi.fn();
-        (editor as any).currentVideo = playback;
-      }
-
-      // Add overlays with different time ranges
+    it('should export through the shared pipeline and draw only active overlays', async () => {
+      load();
       (editor as any).overlays = [
-        {
-          id: 'overlay-1',
-          type: 'text',
-          content: 'Always Visible',
-          x: 50,
-          y: 50,
-          startTime: 0,
-          endTime: 20,
-        },
-        {
-          id: 'overlay-2',
-          type: 'text',
-          content: 'Later Only',
-          x: 100,
-          y: 100,
-          startTime: 10,
-          endTime: 20,
-        },
+        { id: 'a', type: 'text', content: 'Always', x: 50, y: 50, startTime: 0, endTime: 20 },
+        { id: 'b', type: 'text', content: 'Later', x: 100, y: 100, startTime: 10, endTime: 20 },
       ];
 
-      const mockCtx = {
-        drawImage: vi.fn(),
-        fillText: vi.fn(),
-        strokeText: vi.fn(),
-        font: '',
-        fillStyle: '',
-        strokeStyle: '',
-        lineWidth: 0,
-        getImageData: () => ({ data: new Uint8ClampedArray(640 * 480 * 4) }),
-        putImageData: vi.fn(),
-      };
+      expect(await editor.applyOverlays()).toBeInstanceOf(Blob);
 
-      const mockCanvas = {
-        width: 640,
-        height: 480,
-        getContext: vi.fn(() => mockCtx),
-        captureStream: vi.fn(() => ({
-          getVideoTracks: () => [],
-          getAudioTracks: () => [],
-        })),
-      };
+      const { draw } = vi.mocked(renderVideo).mock.lastCall![1]!;
+      const ctx = { fillText: vi.fn(), strokeText: vi.fn(), drawImage: vi.fn() };
+      draw!(ctx as any, 5, 640, 480);
+      expect(ctx.fillText.mock.calls.map(c => c[0])).toEqual(['Always']);
+    });
 
-      const mockMediaRecorder = {
-        state: 'inactive',
-        start: vi.fn(() => {
-          mockMediaRecorder.state = 'recording';
-          setTimeout(() => {
-            if (mockMediaRecorder.onstop) {
-              mockMediaRecorder.onstop();
-            }
-          }, 10);
-        }),
-        stop: vi.fn(),
-        ondataavailable: null as ((event: BlobEvent) => void) | null,
-        onstop: null as (() => void) | null,
-      };
+    it('should export a video without overlays and release the processing flag', async () => {
+      load();
+      expect(await editor.applyOverlays()).toBeInstanceOf(Blob);
+      expect((editor as any).isProcessing).toBe(false);
+    });
 
-      class MockMediaRecorder2 {
-        state = 'inactive';
-        start = mockMediaRecorder.start;
-        stop = mockMediaRecorder.stop;
-        ondataavailable = null;
-        onstop = null;
-        constructor(stream: any, options?: any) {
-          return mockMediaRecorder;
-        }
-        static isTypeSupported = vi.fn(() => true);
-      }
+    it('should burn in the previewed filters and hand the result to Save and Download', async () => {
+      load();
+      vi.stubGlobal('alert', vi.fn());
+      const onExport = vi.fn();
+      editor.onExport = onExport;
+      await (editor as any).processWithCanvas(document.getElementById('playback'), 0, 0, -100);
+      await editor.applyOverlaysToVideo();
+      expect(vi.mocked(renderVideo).mock.lastCall![1]!.filters).toEqual({ brightness: 0, contrast: 0, saturation: -100 });
+      expect(onExport).toHaveBeenCalledWith(expect.any(Blob));
+    });
 
-      (global as any).MediaRecorder = MockMediaRecorder2 as any;
-
-      const originalRAF = global.requestAnimationFrame;
-      (global as any).requestAnimationFrame = vi.fn((callback: FrameRequestCallback) => {
-        setTimeout(() => callback(performance.now()), 0);
-        return 1;
-      });
-
-      Object.defineProperty(playback, 'readyState', {
-        get: () => 4,
-        configurable: true,
-      });
-
-      let currentTimeValue = 0;
-      Object.defineProperty(playback, 'currentTime', {
-        get: () => currentTimeValue,
-        set: (value: number) => {
-          currentTimeValue = value;
-        },
-        configurable: true,
-      });
-
-      Object.defineProperty(playback, 'ended', {
-        get: () => currentTimeValue >= 20,
-        configurable: true,
-      });
-
-      const originalCreateElement = document.createElement.bind(document);
-      (document.createElement as any) = vi.fn((tagName: string) => {
-        if (tagName === 'canvas') {
-          return mockCanvas as any;
-        }
-        return originalCreateElement(tagName);
-      });
-
-      const originalRenderOverlays = (editor as any).renderOverlaysOnCanvas;
-      (editor as any).renderOverlaysOnCanvas = vi.fn().mockResolvedValue(undefined);
-
-      // Apply overlays
-      const resultPromise = (editor as any).applyOverlays();
-      await new Promise(resolve => setTimeout(resolve, 50));
-      await resultPromise;
-
-      // renderOverlaysOnCanvas should be called
-      expect((editor as any).renderOverlaysOnCanvas).toHaveBeenCalled();
-
-      // Restore
-      document.createElement = originalCreateElement;
-      (editor as any).renderOverlaysOnCanvas = originalRenderOverlays;
-      (global as any).requestAnimationFrame = originalRAF;
+    it('should refuse a second export while one is running', async () => {
+      load();
+      const first = editor.applyOverlays();
+      await expect(editor.applyOverlays()).rejects.toThrow('already in progress');
+      await first;
     });
   });
 

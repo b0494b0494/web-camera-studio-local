@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Web Camera Studio</title>
-    <!-- Shoelace Components -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/themes/light.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/shoelace-autoloader.js"></script>
-    <link rel="stylesheet" href="/src/css/style.css">
 </head>
 <body>
     <div class="container">
@@ -62,10 +58,10 @@
                 
                 <div class="device-selection" id="deviceSelection">
                     <sl-select id="videoSelect" label="Camera" placeholder="Select camera">
-                        <sl-menu-item value="">Default Camera</sl-menu-item>
+                        <sl-option value="">Default Camera</sl-option>
                     </sl-select>
                     <sl-select id="audioSelect" label="Microphone" placeholder="Select microphone">
-                        <sl-menu-item value="">Default Microphone</sl-menu-item>
+                        <sl-option value="">Default Microphone</sl-option>
                     </sl-select>
                 </div>
                 
@@ -88,6 +84,33 @@
                             <p style="font-size: 0.9rem; color: var(--sl-color-neutral-500);">Record a video and save it to your library</p>
                         </div>
                     </sl-card>
+                </div>
+            </section>
+
+            <section class="agent-section" id="agentSection" style="display: none;">
+                <h2>AI Editor</h2>
+                <p class="agent-note" id="agentPrivacy"></p>
+                <div class="agent-row">
+                    <label for="agentProvider">Model</label>
+                    <select id="agentProvider"></select>
+                </div>
+                <textarea id="agentInstruction" rows="3" maxlength="2000"
+                    placeholder="例: 最初の3秒を切って少し明るくして、冒頭に「デモ」と入れて"></textarea>
+                <div class="agent-row">
+                    <sl-button id="agentRunBtn" variant="primary">Plan edits</sl-button>
+                    <sl-button id="agentCancelBtn" variant="default" disabled>Cancel</sl-button>
+                    <sl-button id="agentResetBtn" variant="default">Reset plan</sl-button>
+                </div>
+                <p id="agentStatus" role="status"></p>
+                <ol id="agentTrace" class="agent-trace"></ol>
+                <pre id="agentPlan" class="agent-plan" hidden></pre>
+                <sl-button id="agentExportBtn" variant="success" disabled>書き出す (Export)</sl-button>
+                <div id="agentResult" hidden>
+                    <video id="agentResultVideo" controls></video>
+                    <div class="agent-row">
+                        <sl-button id="agentSaveBtn">Save to Library</sl-button>
+                        <sl-button id="agentDownloadBtn">Download</sl-button>
+                    </div>
                 </div>
             </section>
 
@@ -219,10 +242,10 @@
         </main>
 
         <footer>
-            <p>Powered by TypeScript + Rust/WASM</p>
+            <p>Powered by TypeScript</p>
         </footer>
     </div>
 
-    <script type="module" src="/src/js/main.ts"></script>
+    <script type="module" src="/src/ui/main.ts"></script>
 </body>
 </html>
