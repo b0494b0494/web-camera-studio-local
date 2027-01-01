@@ -8,6 +8,11 @@ describe('eval shards', () => {
         expect(summarize(shards('all'), rows()).ok).toBe(true);
     });
 
+    it('can run only the named cases', () => {
+        expect(shards('all', 'trim-head, monochrome').map(s => s.id)).toEqual(['trim-head', 'monochrome']);
+        expect(() => shards('all', 'nope')).toThrow('unknown case');
+    });
+
     it('fails and names a shard that never reported', () => {
         const [first, ...rest] = rows();
         const result = summarize(shards('all'), rest);

@@ -43,6 +43,13 @@ export function readOllama(body) {
         if (part.thinking) message.thinking = (message.thinking ?? '') + part.thinking;
         if (part.tool_calls) message.tool_calls = [...(message.tool_calls ?? []), ...part.tool_calls];
     }
+    // Some models write their reasoning into the reply even with thinking off. Replaying it
+    // on every turn overflows the context window and pushes the instruction out.
+    const end = message.content.lastIndexOf('</think>');
+    if (end >= 0) {
+        message.thinking = (message.thinking ?? '') + message.content.slice(0, end);
+        message.content = message.content.slice(end + '</think>'.length).trim();
+    }
     return { ...last, message };
 }
 
@@ -52,13 +59,18 @@ export function ollamaRequest(role, messages, model) {
         stream: true,
         // Thinking makes a CPU-only machine too slow to use. OLLAMA_THINK=1 turns it on.
         think: process.env.OLLAMA_THINK === '1',
+        // The server's default of 4096 tokens is too small for a conversation with tool results.
+        options: { num_ctx: Number(process.env.OLLAMA_NUM_CTX) || 16384 },
         tools: TOOLS[role].map(({ name, description, input_schema }) => ({
             type: 'function',
             function: { name, description, parameters: input_schema },
         })),
         messages: [{ role: 'system', content: PROMPTS[role] }].concat(messages.flatMap(m => {
             if (m.role === 'user') return [{ role: 'user', content: m.text }];
-            if (m.role === 'assistant') return [m.raw];
+            if (m.role === 'assistant') {
+                const { thinking, ...sent } = m.raw;
+                return [sent];
+            }
             return m.results.map(r => ({ role: 'tool', tool_name: r.name, content: r.isError ? `ERROR: ${r.content}` : r.content }));
         })),
     };
@@ -75,7 +87,7 @@ export function ollamaCompletion(data) {
         text: message.content ?? '',
         toolCalls,
         raw: message,
-        usage: { input: data.prompt_eval_count ?? 0, output: data.eval_count ?? 0 },
+        usage: { input: data.prompt_eval_count ?? 0, output: data.eval_count ?? 0, thinkingChars: message.thinking?.length ?? 0 },
         stop: data.done_reason === 'length' ? 'truncated' : toolCalls.length ? 'tool_use' : 'end',
     };
 }

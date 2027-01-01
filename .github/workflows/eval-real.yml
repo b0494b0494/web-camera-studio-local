@@ -12,11 +12,24 @@ on:
         type: choice
         options: [one, all]
         default: one
+      cases:
+        description: comma-separated case ids (overrides scope)
+        type: string
+        default: ''
+      think:
+        type: boolean
+        default: false
+      num_ctx:
+        type: string
+        default: '16384'
 permissions:
   contents: read
 env:
   OLLAMA_MODEL: ${{ inputs.model }}
   SCOPE: ${{ inputs.scope }}
+  ONLY_CASES: ${{ inputs.cases }}
+  OLLAMA_THINK: ${{ inputs.think && '1' || '0' }}
+  OLLAMA_NUM_CTX: ${{ inputs.num_ctx }}
 jobs:
   plan:
     runs-on: ubuntu-latest

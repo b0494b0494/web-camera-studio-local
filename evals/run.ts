@@ -64,21 +64,24 @@ async function real(): Promise<Provider> {
 /** Counts turns and tokens without the harness having to know about evals. */
 function metered(provider: Provider) {
     const usage = { calls: 0, input: 0, output: 0 };
+    const turns: string[] = [];
     const wrapped: Provider = {
         async complete(...args) {
             const result = await provider.complete(...args);
             usage.calls++;
             usage.input += result.usage?.input ?? 0;
             usage.output += result.usage?.output ?? 0;
+            const used = result.usage as { thinkingChars?: number } | undefined;
+            turns.push(`in=${result.usage?.input ?? 0} out=${result.usage?.output ?? 0} think=${used?.thinkingChars ?? 0} text=${result.text.length} tools=${result.toolCalls.map(c => c.name).join('+') || '-'} stop=${result.stop}`);
             return result;
         },
     };
-    return { provider: wrapped, usage };
+    return { provider: wrapped, usage, turns };
 }
 
 async function plannerTrial(testCase: EvalCase) {
     const before = testCase.plan ?? emptyPlan();
-    const { provider, usage } = metered(name === 'scripted' ? scriptedPlanner(testCase) : await real());
+    const { provider, usage, turns } = metered(name === 'scripted' ? scriptedPlanner(testCase) : await real());
     const outcome = await runAgent({
         instruction: testCase.instruction,
         video: { ...VIDEO, ...testCase.video },
@@ -88,11 +91,11 @@ async function plannerTrial(testCase: EvalCase) {
     const failures = grade(testCase, before, outcome.plan, outcome.summary);
     if (outcome.status !== 'ok') failures.push(`status: ${outcome.status}`);
     const toolErrors = outcome.trace.filter(t => t.kind === 'tool' && !t.ok).length;
-    return { failures, usage, toolErrors, trace: outcome.trace };
+    return { failures, usage, turns, toolErrors, trace: outcome.trace };
 }
 
 async function reviewerTrial(testCase: ReviewerCase) {
-    const { provider, usage } = metered(name === 'scripted' ? scriptedReviewer(testCase) : await real());
+    const { provider, usage, turns } = metered(name === 'scripted' ? scriptedReviewer(testCase) : await real());
     const issues = await reviewPlan(
         { instruction: testCase.instruction, video: VIDEO, previousPlan: emptyPlan(), plan: testCase.plan, summary: testCase.summary ?? '' },
         provider,
@@ -100,7 +103,7 @@ async function reviewerTrial(testCase: ReviewerCase) {
     const failures = issues === null ? ['no verdict']
         : (issues.length === 0) === testCase.approve ? []
         : [testCase.approve ? `false reject: ${issues.join('; ')}` : 'false approve'];
-    return { failures, usage, toolErrors: 0, trace: [] };
+    return { failures, usage, turns, toolErrors: 0, trace: [] };
 }
 
 const trials = Math.max(1, Number(values.trials) || 1);
@@ -116,8 +119,9 @@ for (const job of jobs.filter(j => !values.case || j.id === values.case)) {
     for (let trial = 1; trial <= trials; trial++) {
         const started = Date.now();
         const result = await job.run().catch((error: Error) =>
-            ({ failures: [error.message], usage: { calls: 0, input: 0, output: 0 }, toolErrors: 0, trace: [] }));
+            ({ failures: [error.message], usage: { calls: 0, input: 0, output: 0 }, turns: [] as string[], toolErrors: 0, trace: [] }));
         const pass = !result.failures.length;
+        if (name !== 'scripted') result.turns.forEach((turn, i) => console.log(`  turn ${i + 1}: ${turn}`));
         rows.push({ id: job.id, category: job.category, trial, pass, ms: Date.now() - started, ...result });
         console.log(`${pass ? 'PASS' : 'FAIL'} ${job.id} #${trial}${pass ? '' : `  ${result.failures.join(' | ')}`}`);
     }

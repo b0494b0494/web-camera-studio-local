@@ -41,7 +41,8 @@ describe('agent server', () => {
             { role: 'tool', results: [{ id: '1', name: 'finish', content: 'no', isError: true }] },
         ], 'm');
         expect(request.messages[0].role).toBe('system');
-        expect(request.messages[2]).toBe(raw);
+        expect(request.messages[2]).toEqual(raw);
+        expect(request.options.num_ctx).toBeGreaterThanOrEqual(16384);
         expect(request.messages[3]).toEqual({ role: 'tool', tool_name: 'finish', content: 'ERROR: no' });
         expect(request.tools.some((t: any) => t.function.name === 'finish')).toBe(true);
     });
@@ -60,6 +61,14 @@ describe('agent server', () => {
         expect(data.message.content).toBe('ab');
         expect(data.message.tool_calls).toHaveLength(1);
         expect(data.eval_count).toBe(3);
+    });
+
+    it('keeps leaked reasoning out of the reply and the history', () => {
+        const data: any = readOllama(JSON.stringify({ message: { content: 'long reasoning </think>\n\nanswer' }, done: true }));
+        expect(data.message.content).toBe('answer');
+        expect(data.message.thinking).toBe('long reasoning ');
+        const request = ollamaRequest('planner', [{ role: 'assistant', text: '', toolCalls: [], raw: data.message }], 'm');
+        expect(request.messages[1]).not.toHaveProperty('thinking');
     });
 
     it('reports a cut-off reply as truncated', () => {

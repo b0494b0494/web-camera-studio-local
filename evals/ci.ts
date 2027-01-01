@@ -8,7 +8,7 @@ const [command, ...args] = process.argv.slice(2);
 const scope = (value: string) => value === 'all' ? 'all' : 'one';
 
 if (command === 'list') {
-    console.log(JSON.stringify(shards(scope(args[0]))));
+    console.log(JSON.stringify(shards(scope(args[0]), process.env.ONLY_CASES)));
 } else if (command === 'collect') {
     const [suite, id, dir] = args;
     const holdout = shards('all').some(s => s.suite === suite && s.id === id && s.holdout);
@@ -24,7 +24,7 @@ if (command === 'list') {
     const rows: ShardRow[] = existsSync(dir)
         ? readdirSync(dir).filter(f => f.endsWith('.json')).flatMap(f => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')))
         : [];
-    const { ok, lines } = summarize(shards(scope(args[0])), rows);
+    const { ok, lines } = summarize(shards(scope(args[0]), process.env.ONLY_CASES), rows);
     console.log(lines.join('\n'));
     if (process.env.GITHUB_STEP_SUMMARY) {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${process.env.OLLAMA_MODEL}\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n`);
