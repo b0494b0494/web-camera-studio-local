@@ -88,6 +88,19 @@ describe('agent harness', () => {
         expect((await run(provider)).status).toBe('needs_review');
     });
 
+    it('asks the reviewer once more when it gave no verdict', async () => {
+        const silent: Completion = { text: 'looks fine', toolCalls: [], stop: 'end' };
+        const { provider, seen } = scripted([finish], [silent, approve]);
+        expect((await run(provider)).status).toBe('ok');
+        expect(seen.filter(s => s.role === 'reviewer')).toHaveLength(2);
+    });
+
+    it('does not ask again after the reviewer refuses', async () => {
+        const { provider, seen } = scripted([finish], [{ text: '', toolCalls: [], stop: 'refusal' }, approve]);
+        expect((await run(provider)).status).toBe('needs_review');
+        expect(seen.filter(s => s.role === 'reviewer')).toHaveLength(1);
+    });
+
     it('runs no tools from a refused or cut-off reply', async () => {
         for (const stop of ['refusal', 'truncated'] as const) {
             const { provider } = scripted([{ ...call('set_trim', { start: 3, end: 10 }), stop }]);
