@@ -14,4 +14,4 @@
 ### Modified Capabilities
 
 ## Impact
-index.html, src/js/*, nginx.conf, Dockerfile*, docker-compose.yml, package.json
+index.html, src/ui/*, src/media/*, nginx.conf, Dockerfile*, docker-compose.yml, package.json

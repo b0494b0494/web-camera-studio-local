@@ -35,3 +35,21 @@ npm run eval -- --provider ollama --trials 3
 npm run eval:reviewer -- --provider ollama --trials 3
 ```
 台本実行の目安として、1周はプランナー12件とレビュー7件。ローカルモデルなので料金はかからない。
+
+## ループ
+
+`npm run eval:loop` が1周分を実行し、次の行動を終了コードで返す。修正は Claude Code の `/eval-loop` が行う。
+
+```mermaid
+flowchart LR
+    R[dev + reviewer を実行] --> G{ゲート通過?}
+    G -- はい --> H[holdout を1回] --> E[終了]
+    G -- いいえ --> L{上限 / 停滞?}
+    L -- いいえ --> F[原因を分析して1つ直す] --> R
+    L -- はい --> A[人に判断を仰ぐ]
+```
+
+- 上限は5周。最高点を2周続けて更新できなければ打ち切る。
+- ケース、採点器、合格基準が途中で変わると止まる。
+- holdout の出力は表示せず、失敗の詳細もレポートに入れない。
+- 応答が返らない試行がある周は数えない。

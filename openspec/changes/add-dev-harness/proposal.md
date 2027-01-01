@@ -13,4 +13,4 @@
 ### Modified Capabilities
 
 ## Impact
-.claude/, .github/workflows/, evals/, scripts/
+.claude/settings.json, harness/, .github/workflows/ci.yml, evals/, scripts/

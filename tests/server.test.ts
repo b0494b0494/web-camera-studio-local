@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 // @ts-ignore - plain JavaScript module
 import { createAgentServer } from '../server/agent-server.mjs';
 // @ts-ignore - plain JavaScript module
-import { ollamaRequest, ollamaCompletion } from '../server/providers.mjs';
+import { ollamaRequest, ollamaCompletion, readOllama } from '../server/providers.mjs';
 
 const run = vi.fn(async () => ({ text: 'ok', toolCalls: [], stop: 'end' }));
 const server = createAgentServer({ run: run as any });
@@ -49,6 +49,17 @@ describe('agent server', () => {
     it('does not offer a paid provider', async () => {
         const response = await fetch(`${base}/api/agent/anthropic`, { method: 'POST', headers: good, body: '{}' });
         expect(response.status).toBe(404);
+    });
+
+    it('joins a streamed reply into one message', () => {
+        const data: any = readOllama([
+            { message: { content: 'a' } },
+            { message: { content: 'b', tool_calls: [{ function: { name: 'finish', arguments: {} } }] } },
+            { message: { content: '' }, done: true, done_reason: 'stop', eval_count: 3 },
+        ].map(line => JSON.stringify(line)).join('\n'));
+        expect(data.message.content).toBe('ab');
+        expect(data.message.tool_calls).toHaveLength(1);
+        expect(data.eval_count).toBe(3);
     });
 
     it('reports a cut-off reply as truncated', () => {
