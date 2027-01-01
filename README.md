@@ -52,8 +52,9 @@ Settings are read from environment variables:
 |---|---|---|
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Where Ollama listens |
 | `OLLAMA_MODEL` | `qwen3:8b` | Model to use |
-| `OLLAMA_THINK` | off | Set to `1` to let the model think first (much slower) |
-| `OLLAMA_TIMEOUT_MS` | `170000` | Time limit for one model request |
+| `OLLAMA_THINK` | on | Set to `0` to skip thinking (less accurate in our runs) |
+| `OLLAMA_NUM_CTX` | `16384` | Context window in tokens |
+| `OLLAMA_TIMEOUT_MS` | `600000` | Time limit for one model request |
 
 Docker on macOS cannot use the GPU. On an 8 GB Mac, even `qwen3:4b` in the container was too slow to use, so prefer a native install there.
 

@@ -52,7 +52,7 @@
     },
     {
       "name": "set_filters",
-      "description": "Colour adjustment. Each value is -100 to 100 and 0 means unchanged. All three are replaced.",
+      "description": "Colour adjustment. Each value is -100 to 100 and 0 means unchanged. All three are replaced. Saturation -100 is black and white; saturation 0 keeps the original colours.",
       "input_schema": {
         "type": "object",
         "properties": {

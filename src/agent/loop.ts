@@ -47,16 +47,21 @@ export interface ReviewRequest {
 
 /**
  * The reviewer subagent: a fresh context that sees only the request and the plan.
+ * A reply without a verdict is asked again once, except after a refusal.
  * Returns the issues found (empty means approved), or null if it gave no verdict.
  */
 export async function reviewPlan(request: ReviewRequest, provider: Provider, signal?: AbortSignal): Promise<string[] | null> {
-    const reply = await provider.complete('reviewer', [{ role: 'user', text: JSON.stringify(request) }], signal);
-    const call = reply.stop === 'tool_use' ? reply.toolCalls.find(c => c.name === 'submit_review') : undefined;
-    const input = call?.input as { approved?: unknown; issues?: unknown } | undefined;
-    if (typeof input?.approved !== 'boolean') return null;
-    if (input.approved) return [];
-    const issues = Array.isArray(input.issues) ? input.issues.map(String) : [];
-    return issues.length ? issues : ['the reviewer rejected the plan without giving a reason'];
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const reply = await provider.complete('reviewer', [{ role: 'user', text: JSON.stringify(request) }], signal);
+        if (reply.stop === 'refusal') return null;
+        const call = reply.stop === 'tool_use' ? reply.toolCalls.find(c => c.name === 'submit_review') : undefined;
+        const input = call?.input as { approved?: unknown; issues?: unknown } | undefined;
+        if (typeof input?.approved !== 'boolean') continue;
+        if (input.approved) return [];
+        const issues = Array.isArray(input.issues) ? input.issues.map(String) : [];
+        return issues.length ? issues : ['the reviewer rejected the plan without giving a reason'];
+    }
+    return null;
 }
 
 export async function runAgent(options: AgentOptions): Promise<AgentResult> {

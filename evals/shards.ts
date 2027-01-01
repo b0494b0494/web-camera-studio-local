@@ -6,12 +6,17 @@ import { REVIEWER_CASES } from './reviewer-cases.ts';
 export interface Shard { suite: 'planner' | 'reviewer'; id: string; holdout: boolean }
 export interface ShardRow extends Row { suite: Shard['suite']; holdout: boolean; ms: number; failures: string[] }
 
-export function shards(scope: 'one' | 'all'): Shard[] {
+/** `only` is a comma-separated list of case ids; it wins over the scope. */
+export function shards(scope: 'one' | 'all', only = ''): Shard[] {
     const all: Shard[] = [
         ...CASES.map(c => ({ suite: 'planner' as const, id: c.id, holdout: Boolean(c.holdout) })),
         ...REVIEWER_CASES.map(c => ({ suite: 'reviewer' as const, id: c.id, holdout: false })),
     ];
-    return scope === 'one' ? all.slice(0, 1) : all;
+    const ids = only.split(',').map(id => id.trim()).filter(Boolean);
+    if (!ids.length) return scope === 'one' ? all.slice(0, 1) : all;
+    const unknown = ids.filter(id => !all.some(s => s.id === id));
+    if (unknown.length) throw new Error(`unknown case: ${unknown.join(', ')}`);
+    return all.filter(s => ids.includes(s.id));
 }
 
 /** A job that timed out or never got a reply is reported as missing, not dropped. */
