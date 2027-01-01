@@ -172,7 +172,7 @@ export class VideoEditor {
             endTime: number;
         }) => `
             <sl-card class="overlay-item" data-id="${escapeHtml(overlay.id)}">
-                <div slot="content">
+                <div>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <strong>${overlay.type === 'text' ? 'Text' : 'Image'}</strong>
