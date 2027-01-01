@@ -473,7 +473,7 @@ footer {
 
 .choice { position: relative; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; }
-.choice span { display: inline-block; padding: 10px 20px; background: white; border: 1px solid var(--border-color); border-radius: 6px; }
+.choice input + span { display: inline-block; padding: 10px 20px; background: white; border: 1px solid var(--border-color); border-radius: 6px; }
 .choice input:checked + span { background: var(--primary-color); border-color: var(--primary-color); color: white; }
 
 .editor-controls label { min-width: 90px; }
