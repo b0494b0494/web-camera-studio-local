@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Web Camera Studio: ブラウザ内で録画・編集するアプリ (TypeScript + Vite + Shoelace、保存は IndexedDB)。
+  Web Camera Studio: ブラウザ内で録画・編集するアプリ (TypeScript + Vite、画面は標準の HTML、保存は IndexedDB)。
   エージェント編集はローカル中継サーバー (server/) 経由でローカルの Ollama を呼ぶ。有料の API は使わない。
   ルール: 依存は MIT 優先 (Apache-2.0 は要相談)、秘密情報はコードに書かない、
   コミットは利用者の確認後、ドキュメントは doc/ に置く (openspec/ と .claude/ は例外)。

@@ -2,8 +2,9 @@ import { VideoRecorder } from '../media/recorder.ts';
 import { VideoEditor } from './editor.ts';
 import { VideoStorage, type SavedVideo } from '../storage/video-storage.ts';
 import { setupAgentPanel } from './agent-panel.ts';
-import './shoelace.ts';
+import { setupTabs } from './tabs.ts';
 import './style.css';
+import './icons.css';
 
 class App {
     private recorder: VideoRecorder;
@@ -45,17 +46,10 @@ class App {
         const saveBtn = document.getElementById('saveBtn') as HTMLButtonElement;
         saveBtn?.addEventListener('click', () => this.saveRecording());
 
-        // Recording mode toggle (Shoelace radio group)
-        const recordingModeGroup = document.querySelector('sl-radio-group[name="recordingMode"]') as any;
-        if (recordingModeGroup) {
-            recordingModeGroup.addEventListener('sl-change', (e: CustomEvent) => {
-                const target = e.target as any;
-                if (target) {
-                    const mode = target.value;
-                    this.toggleRecordingMode(mode);
-                }
-            });
-        }
+        document.querySelectorAll<HTMLInputElement>('input[name="recordingMode"]').forEach(radio => {
+            radio.addEventListener('change', () => this.toggleRecordingMode(radio.value));
+        });
+        document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach(setupTabs);
 
         // Load device list
         this.loadDevices();
@@ -83,9 +77,8 @@ class App {
 
     private async startRecording(): Promise<void> {
         try {
-            // Get selected recording mode (Shoelace)
-            const modeRadioGroup = document.querySelector('sl-radio-group[name="recordingMode"]') as any;
-            const mode = modeRadioGroup?.value === 'screen' ? 'screen' : 'camera';
+            const chosen = document.querySelector<HTMLInputElement>('input[name="recordingMode"]:checked');
+            const mode = chosen?.value === 'screen' ? 'screen' : 'camera';
             
             this.editor.clearFilters();
             await this.recorder.start(mode);
@@ -206,25 +199,22 @@ class App {
             return node;
         };
         const item = el('div', 'library-item');
-        const card = document.createElement('sl-card');
+        const card = el('div', 'card');
         const preview = el('video', 'library-preview');
         preview.src = url;
         preview.controls = true;
-        preview.slot = 'header';
         const info = el('div', 'library-info');
         info.append(
             el('div', 'library-name', video.name),
             el('div', 'library-meta', `${this.storage.formatBytes(video.blob.size)} - ${new Date(video.createdAt).toLocaleString()}`),
         );
         const actions = el('div', 'library-actions');
-        actions.slot = 'footer';
         for (const [label, run] of [
             ['Delete', () => this.deleteVideo(video.id)],
             ['Download', () => this.downloadVideo(video.id)],
         ] as const) {
-            const button = document.createElement('sl-button');
-            button.setAttribute('size', 'small');
-            button.textContent = label;
+            const button = el('button', 'btn btn-default btn-small', label);
+            button.type = 'button';
             button.addEventListener('click', () => void run());
             actions.append(button);
         }
@@ -306,32 +296,32 @@ class App {
             const videoDevices = devices.filter(device => device.kind === 'videoinput');
             const audioDevices = devices.filter(device => device.kind === 'audioinput');
 
-            // Clear existing options (keep default) - Shoelace select
+            // Clear existing options (keep default)
             if (videoSelect) {
-                const existingItems = videoSelect.querySelectorAll('sl-option');
+                const existingItems = videoSelect.querySelectorAll('option');
                 existingItems.forEach((item: any) => {
                     const value = (item as any).value;
                     if (value && value !== '') item.remove();
                 });
             }
             if (audioSelect) {
-                const existingItems = audioSelect.querySelectorAll('sl-option');
+                const existingItems = audioSelect.querySelectorAll('option');
                 existingItems.forEach((item: any) => {
                     const value = (item as any).value;
                     if (value && value !== '') item.remove();
                 });
             }
 
-            // Add devices (Shoelace menu items)
+            // Add devices 
             videoDevices.forEach(device => {
-                const item = document.createElement('sl-option') as any;
+                const item = document.createElement('option');
                 item.setAttribute('value', device.deviceId);
                 item.textContent = device.label || `Camera ${videoDevices.indexOf(device) + 1}`;
                 videoSelect?.append(item);
             });
 
             audioDevices.forEach(device => {
-                const item = document.createElement('sl-option') as any;
+                const item = document.createElement('option');
                 item.setAttribute('value', device.deviceId);
                 item.textContent = device.label || `Microphone ${audioDevices.indexOf(device) + 1}`;
                 audioSelect?.append(item);

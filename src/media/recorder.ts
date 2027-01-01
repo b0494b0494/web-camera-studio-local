@@ -94,7 +94,7 @@ export class VideoRecorder {
         const videoSelect = document.getElementById('videoSelect') as any;
         const audioSelect = document.getElementById('audioSelect') as any;
 
-        // Build constraints with fallback (Shoelace select)
+        // Build constraints with fallback
         const videoDeviceId = videoSelect?.value || '';
         const audioDeviceId = audioSelect?.value || '';
         

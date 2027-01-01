@@ -1,7 +1,6 @@
 import { renderVideo } from '../media/render.ts';
 import { ensureDuration } from '../media/video-info.ts';
 import type { EditPlan } from '../domain/edit-plan.ts';
-import { escapeHtml } from './html.ts';
 const sourceOf = (video: HTMLVideoElement): string => video.currentSrc || video.src;
 
 export class VideoEditor {
@@ -30,29 +29,17 @@ export class VideoEditor {
     }
 
     private initializeControls(): void {
-        const brightnessSlider = document.getElementById('brightness') as any;
-        const contrastSlider = document.getElementById('contrast') as any;
-        const saturationSlider = document.getElementById('saturation') as any;
+        const brightnessSlider = document.getElementById('brightness') as HTMLInputElement | null;
+        const contrastSlider = document.getElementById('contrast') as HTMLInputElement | null;
+        const saturationSlider = document.getElementById('saturation') as HTMLInputElement | null;
         const applyBtn = document.getElementById('applyEditsBtn') as HTMLButtonElement;
 
-        // Update value displays (Shoelace range components)
-        brightnessSlider?.addEventListener('sl-change', (e: CustomEvent) => {
-            const value = (e.target as any).value;
-            const valueDisplay = document.getElementById('brightnessValue');
-            if (valueDisplay) valueDisplay.textContent = value;
-        });
-
-        contrastSlider?.addEventListener('sl-change', (e: CustomEvent) => {
-            const value = (e.target as any).value;
-            const valueDisplay = document.getElementById('contrastValue');
-            if (valueDisplay) valueDisplay.textContent = value;
-        });
-
-        saturationSlider?.addEventListener('sl-change', (e: CustomEvent) => {
-            const value = (e.target as any).value;
-            const valueDisplay = document.getElementById('saturationValue');
-            if (valueDisplay) valueDisplay.textContent = value;
-        });
+        for (const slider of [brightnessSlider, contrastSlider, saturationSlider]) {
+            slider?.addEventListener('input', () => {
+                const valueDisplay = document.getElementById(`${slider.id}Value`);
+                if (valueDisplay) valueDisplay.textContent = slider.value;
+            });
+        }
 
         applyBtn?.addEventListener('click', () => this.applyEdits());
     }
@@ -153,45 +140,33 @@ export class VideoEditor {
         input.click();
     }
 
+    /** Built with DOM calls only, so overlay text is never read as HTML. */
     updateOverlayList(): void {
         const overlayList = document.getElementById('overlayList');
         if (!overlayList) return;
 
+        const el = (tag: string, className = '', ...children: Array<Node | string>) => {
+            const node = document.createElement(tag);
+            node.className = className;
+            node.append(...children);
+            return node;
+        };
         if (this.overlays.length === 0) {
-            overlayList.innerHTML = '<p class="empty-message">No overlays added yet</p>';
+            overlayList.replaceChildren(el('p', 'empty-message', 'No overlays added yet'));
             return;
         }
 
-        overlayList.innerHTML = this.overlays.map((overlay: {
-            id: string;
-            type: 'text' | 'image';
-            content: string;
-            x: number;
-            y: number;
-            startTime: number;
-            endTime: number;
-        }) => `
-            <sl-card class="overlay-item" data-id="${escapeHtml(overlay.id)}">
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <strong>${overlay.type === 'text' ? 'Text' : 'Image'}</strong>
-                            ${overlay.type === 'text' ? `: "${escapeHtml(overlay.content)}"` : ''}
-                        </div>
-                        <sl-button size="small" variant="danger" data-remove="${escapeHtml(overlay.id)}">
-                            <sl-icon name="x" slot="prefix"></sl-icon>
-                            Remove
-                        </sl-button>
-                    </div>
-                    <div style="margin-top: 10px; font-size: 0.85rem; color: var(--sl-color-neutral-500);">
-                        Position: (${overlay.x}, ${overlay.y}) | Time: ${this.formatTime(overlay.startTime)} - ${this.formatTime(overlay.endTime)}
-                    </div>
-                </div>
-            </sl-card>
-        `).join('');
-        overlayList.querySelectorAll<HTMLElement>('[data-remove]').forEach(button => {
-            button.addEventListener('click', () => this.removeOverlay(button.dataset.remove!));
-        });
+        overlayList.replaceChildren(...this.overlays.map(overlay => {
+            const remove = el('button', 'btn btn-danger btn-small', el('span', 'icon icon-x'), 'Remove') as HTMLButtonElement;
+            remove.type = 'button';
+            remove.addEventListener('click', () => this.removeOverlay(overlay.id));
+            const title = el('div', '', el('strong', '', overlay.type === 'text' ? 'Text' : 'Image'));
+            if (overlay.type === 'text') title.append(`: "${overlay.content}"`);
+            const times = `${this.formatTime(overlay.startTime)} - ${this.formatTime(overlay.endTime)}`;
+            return el('div', 'card overlay-item',
+                el('div', 'overlay-item-head', title, remove),
+                el('div', 'overlay-item-meta', `Position: (${overlay.x}, ${overlay.y}) | Time: ${times}`));
+        }));
     }
 
     removeOverlay(id: string): void {

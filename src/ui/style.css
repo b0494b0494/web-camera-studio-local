@@ -153,14 +153,6 @@ video {
     gap: 15px;
 }
 
-.recording-mode-group sl-radio-button {
-    margin: 0;
-}
-
-.recording-mode-group sl-radio-button::part(base) {
-    padding: 10px 20px;
-}
-
 .device-selection {
     display: flex;
     gap: 20px;
@@ -177,10 +169,6 @@ video {
     padding: 15px;
     background: var(--bg-color);
     border-radius: 6px;
-}
-
-.screen-options sl-checkbox {
-    margin: 5px 0;
 }
 
 .device-selection label {
@@ -209,7 +197,7 @@ video {
     gap: 15px;
 }
 
-.editor-controls sl-range {
+.editor-controls input[type="range"] {
     flex: 1;
     max-width: 500px;
 }
@@ -408,10 +396,6 @@ video {
     background: white;
 }
 
-.library-item sl-card {
-    height: 100%;
-}
-
 .empty-state {
     text-align: center;
     padding: 40px;
@@ -454,7 +438,7 @@ video {
     margin-top: 10px;
 }
 
-.library-actions sl-button {
+.library-actions .btn {
     flex: 1;
 }
 
@@ -475,6 +459,35 @@ footer {
     padding: 20px;
     color: var(--secondary-color);
 }
+
+/* Controls that replace a component library. */
+[hidden] { display: none !important; }
+
+.btn { display: inline-block; line-height: 1.4; }
+.btn:focus-visible, [role="tab"]:focus-visible, .choice input:focus-visible + span { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+.btn[loading] { cursor: progress; }
+.btn-small { padding: 6px 12px; font-size: 0.875rem; }
+.btn-large { padding: 14px 28px; font-size: 1.05rem; }
+.btn-default { background: white; color: var(--text-color); border: 1px solid var(--border-color); }
+.btn-default:hover:not(:disabled) { background: var(--bg-color); }
+
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; }
+.choice input + span { display: inline-block; padding: 10px 20px; background: white; border: 1px solid var(--border-color); border-radius: 6px; }
+.choice input:checked + span { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+
+.editor-controls label { min-width: 90px; }
+
+[role="tablist"] { display: flex; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+[role="tab"] { padding: 10px 20px; border: none; background: none; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+[role="tab"][aria-selected="true"] { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+
+.card { border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: white; }
+.library-item .card { height: 100%; }
+.overlay-item + .overlay-item { margin-top: 10px; }
+.overlay-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.overlay-item-meta, .empty-hint { margin-top: 10px; font-size: 0.85rem; color: var(--secondary-color); }
+.empty-icon { font-size: 3rem; margin: 0 0 1rem; }
 
 @media (max-width: 768px) {
     .container {

@@ -18,11 +18,11 @@ describe('VideoEditor - Overlays', () => {
     document.body.appendChild(playback);
 
     // Create overlay controls
-    const addTextOverlayBtn = document.createElement('sl-button');
+    const addTextOverlayBtn = document.createElement('button');
     addTextOverlayBtn.id = 'addTextOverlayBtn';
     document.body.appendChild(addTextOverlayBtn);
 
-    const addImageOverlayBtn = document.createElement('sl-button');
+    const addImageOverlayBtn = document.createElement('button');
     addImageOverlayBtn.id = 'addImageOverlayBtn';
     document.body.appendChild(addImageOverlayBtn);
 

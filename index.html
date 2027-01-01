@@ -17,16 +17,16 @@
             <section class="recording-section">
                 <h2>Video Recording</h2>
                 
-                <sl-radio-group name="recordingMode" value="camera" class="recording-mode-group">
-                    <sl-radio-button value="camera">
-                        <sl-icon name="camera-video" slot="prefix"></sl-icon>
-                        Camera Recording
-                    </sl-radio-button>
-                    <sl-radio-button value="screen">
-                        <sl-icon name="laptop" slot="prefix"></sl-icon>
-                        Screen Recording
-                    </sl-radio-button>
-                </sl-radio-group>
+                <div role="radiogroup" aria-label="Recording mode" class="recording-mode-group">
+                    <label class="choice">
+                        <input type="radio" name="recordingMode" value="camera" checked>
+                        <span><span class="icon icon-camera-video" aria-hidden="true"></span>Camera Recording</span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="recordingMode" value="screen">
+                        <span><span class="icon icon-laptop" aria-hidden="true"></span>Screen Recording</span>
+                    </label>
+                </div>
                 
                 <div class="video-container">
                     <video id="preview" autoplay playsinline muted></video>
@@ -34,56 +34,55 @@
                 </div>
                 
                 <div class="controls">
-                    <sl-button id="startBtn" variant="primary" size="large">
-                        <sl-icon name="record-circle" slot="prefix"></sl-icon>
-                        Start Recording
-                    </sl-button>
-                    <sl-button id="stopBtn" variant="danger" size="large" disabled>
-                        <sl-icon name="stop-circle" slot="prefix"></sl-icon>
-                        Stop Recording
-                    </sl-button>
-                    <sl-button id="playBtn" variant="success" size="large" style="display: none;">
-                        <sl-icon name="play-circle" slot="prefix"></sl-icon>
-                        Play
-                    </sl-button>
-                    <sl-button id="saveBtn" variant="primary" size="large" style="display: none;">
-                        <sl-icon name="save" slot="prefix"></sl-icon>
-                        Save to Library
-                    </sl-button>
-                    <sl-button id="downloadBtn" variant="default" size="large" style="display: none;">
-                        <sl-icon name="download" slot="prefix"></sl-icon>
-                        Download
-                    </sl-button>
+                    <button type="button" id="startBtn" class="btn btn-primary btn-large">
+                        <span class="icon icon-record-circle" aria-hidden="true"></span>Start Recording
+                    </button>
+                    <button type="button" id="stopBtn" class="btn btn-danger btn-large" disabled>
+                        <span class="icon icon-stop-circle" aria-hidden="true"></span>Stop Recording
+                    </button>
+                    <button type="button" id="playBtn" class="btn btn-success btn-large" style="display: none;">
+                        <span class="icon icon-play-circle" aria-hidden="true"></span>Play
+                    </button>
+                    <button type="button" id="saveBtn" class="btn btn-primary btn-large" style="display: none;">
+                        <span class="icon icon-save" aria-hidden="true"></span>Save to Library
+                    </button>
+                    <button type="button" id="downloadBtn" class="btn btn-default btn-large" style="display: none;">
+                        <span class="icon icon-download" aria-hidden="true"></span>Download
+                    </button>
                 </div>
                 
                 <div class="device-selection" id="deviceSelection">
-                    <sl-select id="videoSelect" label="Camera" placeholder="Select camera">
-                        <sl-option value="">Default Camera</sl-option>
-                    </sl-select>
-                    <sl-select id="audioSelect" label="Microphone" placeholder="Select microphone">
-                        <sl-option value="">Default Microphone</sl-option>
-                    </sl-select>
+                    <label>Camera
+                        <select id="videoSelect">
+                            <option value="">Default Camera</option>
+                        </select>
+                    </label>
+                    <label>Microphone
+                        <select id="audioSelect">
+                            <option value="">Default Microphone</option>
+                        </select>
+                    </label>
                 </div>
                 
                 <div class="screen-options" id="screenOptions" style="display: none;">
-                    <sl-checkbox id="includeAudio" checked>Include System Audio</sl-checkbox>
-                    <sl-checkbox id="includeMic" checked>Include Microphone</sl-checkbox>
+                    <label><input type="checkbox" id="includeAudio" checked> Include System Audio</label>
+                    <label><input type="checkbox" id="includeMic" checked> Include Microphone</label>
                 </div>
             </section>
 
             <section class="library-section">
                 <h2>
-                    <sl-icon name="collection" style="margin-right: 0.5rem;"></sl-icon>
+                    <span class="icon icon-collection" aria-hidden="true"></span>
                     Video Library
                 </h2>
                 <div id="libraryList" class="library-list">
-                    <sl-card class="empty-state">
+                    <div class="card empty-state">
                         <div class="empty-message">
-                            <sl-icon name="film" style="font-size: 3rem; color: var(--sl-color-neutral-400); margin-bottom: 1rem;"></sl-icon>
+                            <span class="icon icon-film empty-icon" aria-hidden="true"></span>
                             <p>No saved recordings yet</p>
-                            <p style="font-size: 0.9rem; color: var(--sl-color-neutral-500);">Record a video and save it to your library</p>
+                            <p class="empty-hint">Record a video and save it to your library</p>
                         </div>
-                    </sl-card>
+                    </div>
                 </div>
             </section>
 
@@ -97,19 +96,19 @@
                 <textarea id="agentInstruction" rows="3" maxlength="2000"
                     placeholder="例: 最初の3秒を切って少し明るくして、冒頭に「デモ」と入れて"></textarea>
                 <div class="agent-row">
-                    <sl-button id="agentRunBtn" variant="primary">Plan edits</sl-button>
-                    <sl-button id="agentCancelBtn" variant="default" disabled>Cancel</sl-button>
-                    <sl-button id="agentResetBtn" variant="default">Reset plan</sl-button>
+                    <button type="button" id="agentRunBtn" class="btn btn-primary">Plan edits</button>
+                    <button type="button" id="agentCancelBtn" class="btn btn-default" disabled>Cancel</button>
+                    <button type="button" id="agentResetBtn" class="btn btn-default">Reset plan</button>
                 </div>
                 <p id="agentStatus" role="status"></p>
                 <ol id="agentTrace" class="agent-trace"></ol>
                 <pre id="agentPlan" class="agent-plan" hidden></pre>
-                <sl-button id="agentExportBtn" variant="success" disabled>書き出す (Export)</sl-button>
+                <button type="button" id="agentExportBtn" class="btn btn-success" disabled>書き出す (Export)</button>
                 <div id="agentResult" hidden>
                     <video id="agentResultVideo" controls></video>
                     <div class="agent-row">
-                        <sl-button id="agentSaveBtn">Save to Library</sl-button>
-                        <sl-button id="agentDownloadBtn">Download</sl-button>
+                        <button type="button" id="agentSaveBtn" class="btn btn-default">Save to Library</button>
+                        <button type="button" id="agentDownloadBtn" class="btn btn-default">Download</button>
                     </div>
                 </div>
             </section>
@@ -118,58 +117,41 @@
                 <h2>Editing</h2>
                 
                 <!-- Tab Navigation -->
-                <sl-tab-group placement="top">
-                    <sl-tab slot="nav" panel="filters">Filters</sl-tab>
-                    <sl-tab slot="nav" panel="trimming">Trimming</sl-tab>
-                    <sl-tab slot="nav" panel="overlays">Overlays</sl-tab>
+                <div class="tabs">
+                    <div role="tablist" aria-label="Editing tools">
+                        <button type="button" role="tab" id="tab-filters" aria-controls="panel-filters">Filters</button>
+                        <button type="button" role="tab" id="tab-trimming" aria-controls="panel-trimming">Trimming</button>
+                        <button type="button" role="tab" id="tab-overlays" aria-controls="panel-overlays">Overlays</button>
+                    </div>
                     
                     <!-- Filters Tab -->
-                    <sl-tab-panel name="filters">
+                    <div role="tabpanel" id="panel-filters" aria-labelledby="tab-filters">
                         <div class="editor-controls">
                             <div class="control-row">
-                                <sl-range 
-                                    id="brightness" 
-                                    label="Brightness" 
-                                    min="-100" 
-                                    max="100" 
-                                    value="0"
-                                    tooltip="always">
-                                </sl-range>
+                                <label for="brightness">Brightness</label>
+                                <input type="range" id="brightness" min="-100" max="100" value="0">
                                 <span id="brightnessValue" class="value-display">0</span>
                             </div>
                             
                             <div class="control-row">
-                                <sl-range 
-                                    id="contrast" 
-                                    label="Contrast" 
-                                    min="-100" 
-                                    max="100" 
-                                    value="0"
-                                    tooltip="always">
-                                </sl-range>
+                                <label for="contrast">Contrast</label>
+                                <input type="range" id="contrast" min="-100" max="100" value="0">
                                 <span id="contrastValue" class="value-display">0</span>
                             </div>
                             
                             <div class="control-row">
-                                <sl-range 
-                                    id="saturation" 
-                                    label="Saturation" 
-                                    min="-100" 
-                                    max="100" 
-                                    value="0"
-                                    tooltip="always">
-                                </sl-range>
+                                <label for="saturation">Saturation</label>
+                                <input type="range" id="saturation" min="-100" max="100" value="0">
                                 <span id="saturationValue" class="value-display">0</span>
                             </div>
                         </div>
-                        <sl-button id="applyEditsBtn" variant="primary" size="large">
-                            <sl-icon name="check-circle" slot="prefix"></sl-icon>
-                            Apply Edits
-                        </sl-button>
-                    </sl-tab-panel>
+                        <button type="button" id="applyEditsBtn" class="btn btn-primary btn-large">
+                            <span class="icon icon-check-circle" aria-hidden="true"></span>Apply Edits
+                        </button>
+                    </div>
                     
                     <!-- Trimming Tab -->
-                    <sl-tab-panel name="trimming">
+                    <div role="tabpanel" id="panel-trimming" aria-labelledby="tab-trimming" hidden>
                         <div class="trimming-controls">
                             <div class="timeline-container">
                                 <div class="timeline-header">
@@ -201,43 +183,38 @@
                                 </div>
                             </div>
                             <div class="trim-actions">
-                                <sl-button id="previewTrimBtn" variant="default" size="medium">
-                                    <sl-icon name="play-circle" slot="prefix"></sl-icon>
-                                    Preview Trim
-                                </sl-button>
-                                <sl-button id="applyTrimBtn" variant="primary" size="medium">
-                                    <sl-icon name="scissors" slot="prefix"></sl-icon>
-                                    Apply Trim
-                                </sl-button>
+                                <button type="button" id="previewTrimBtn" class="btn btn-default">
+                                    <span class="icon icon-play-circle" aria-hidden="true"></span>Preview Trim
+                                </button>
+                                <button type="button" id="applyTrimBtn" class="btn btn-primary">
+                                    <span class="icon icon-scissors" aria-hidden="true"></span>Apply Trim
+                                </button>
                             </div>
                         </div>
-                    </sl-tab-panel>
+                    </div>
                     
                     <!-- Overlays Tab -->
-                    <sl-tab-panel name="overlays">
+                    <div role="tabpanel" id="panel-overlays" aria-labelledby="tab-overlays" hidden>
                         <div class="overlay-controls">
                             <div class="overlay-tools">
-                                <sl-button id="addTextOverlayBtn" variant="default" size="medium">
-                                    <sl-icon name="type" slot="prefix"></sl-icon>
-                                    Add Text
-                                </sl-button>
-                                <sl-button id="addImageOverlayBtn" variant="default" size="medium">
-                                    <sl-icon name="image" slot="prefix"></sl-icon>
-                                    Add Image
-                                </sl-button>
+                                <button type="button" id="addTextOverlayBtn" class="btn btn-default">
+                                    <span class="icon icon-type" aria-hidden="true"></span>Add Text
+                                </button>
+                                <button type="button" id="addImageOverlayBtn" class="btn btn-default">
+                                    <span class="icon icon-image" aria-hidden="true"></span>Add Image
+                                </button>
                             </div>
                             <div id="overlayList" class="overlay-list">
                                 <p class="empty-message">No overlays added yet</p>
                             </div>
                             <div class="overlay-actions">
-                                <sl-button id="applyOverlaysBtn" variant="primary" size="large">
-                                    <sl-icon name="check-circle" slot="prefix"></sl-icon>
-                                    Apply Overlays
-                                </sl-button>
+                                <button type="button" id="applyOverlaysBtn" class="btn btn-primary btn-large">
+                                    <span class="icon icon-check-circle" aria-hidden="true"></span>Apply Overlays
+                                </button>
                             </div>
                         </div>
-                    </sl-tab-panel>
-                </sl-tab-group>
+                    </div>
+                </div>
             </section>
         </main>
 
