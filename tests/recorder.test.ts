@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoRecorder } from '../src/js/recorder';
+import { VideoRecorder } from '../src/media/recorder.ts';
 
 describe('VideoRecorder', () => {
   let recorder: VideoRecorder;
@@ -7,15 +7,13 @@ describe('VideoRecorder', () => {
   beforeEach(() => {
     recorder = new VideoRecorder();
     
-    // Mock navigator.mediaDevices
-    global.navigator = {
-      ...global.navigator,
+    vi.stubGlobal('navigator', {
       mediaDevices: {
         getUserMedia: vi.fn(),
         getDisplayMedia: vi.fn(),
         enumerateDevices: vi.fn(),
-      } as any,
-    } as Navigator;
+      },
+    });
   });
 
   describe('Recording State Management', () => {

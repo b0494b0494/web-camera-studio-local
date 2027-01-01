@@ -1,0 +1,68 @@
+// Turns the app's neutral messages into requests for a local Ollama.
+// Only local models are supported, so running the app never costs money.
+// System prompts and tool definitions live here, not in the request from the browser.
+import { readFileSync } from 'node:fs';
+
+const load = name => JSON.parse(readFileSync(new URL(`../src/agent/${name}.json`, import.meta.url), 'utf8'));
+const TOOLS = load('tools');
+const PROMPTS = load('prompts');
+
+export const config = () => ({
+    ollamaUrl: process.env.OLLAMA_URL || 'http://127.0.0.1:11434',
+    ollamaModel: process.env.OLLAMA_MODEL || 'qwen3:8b',
+});
+
+export class ProviderError extends Error {}
+
+async function post(url, body, signal) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.any([AbortSignal.timeout(170_000), ...(signal ? [signal] : [])]),
+    }).catch(() => {
+        throw new ProviderError('could not reach the model server');
+    });
+    if (!response.ok) {
+        // The upstream body can echo request details, so only the status is passed on.
+        throw new ProviderError(`model server returned ${response.status}`);
+    }
+    return response.json();
+}
+
+export function ollamaRequest(role, messages, model) {
+    return {
+        model,
+        stream: false,
+        tools: TOOLS[role].map(({ name, description, input_schema }) => ({
+            type: 'function',
+            function: { name, description, parameters: input_schema },
+        })),
+        messages: [{ role: 'system', content: PROMPTS[role] }].concat(messages.flatMap(m => {
+            if (m.role === 'user') return [{ role: 'user', content: m.text }];
+            if (m.role === 'assistant') return [m.raw];
+            return m.results.map(r => ({ role: 'tool', tool_name: r.name, content: r.isError ? `ERROR: ${r.content}` : r.content }));
+        })),
+    };
+}
+
+export function ollamaCompletion(data) {
+    const message = data.message ?? { role: 'assistant', content: '' };
+    const toolCalls = (message.tool_calls ?? []).map((call, i) => ({
+        id: `call_${Date.now()}_${i}`,
+        name: call.function?.name,
+        input: call.function?.arguments,
+    }));
+    return {
+        text: message.content ?? '',
+        toolCalls,
+        raw: message,
+        usage: { input: data.prompt_eval_count ?? 0, output: data.eval_count ?? 0 },
+        stop: data.done_reason === 'length' ? 'truncated' : toolCalls.length ? 'tool_use' : 'end',
+    };
+}
+
+export async function complete(role, messages, signal) {
+    const c = config();
+    return ollamaCompletion(await post(`${c.ollamaUrl}/api/chat`, ollamaRequest(role, messages, c.ollamaModel), signal));
+}

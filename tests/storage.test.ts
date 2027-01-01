@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoStorage } from '../src/js/storage';
+import { VideoStorage } from '../src/storage/video-storage.ts';
 
 // Mock localforage
 const store = new Map<string, any>();

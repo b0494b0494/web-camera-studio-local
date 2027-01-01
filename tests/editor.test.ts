@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoEditor } from '../src/js/editor';
+import { VideoEditor } from '../src/ui/editor.ts';
 
 describe('VideoEditor', () => {
   let editor: VideoEditor;
