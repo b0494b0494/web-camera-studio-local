@@ -1,6 +1,4 @@
-import { expect, afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/dom';
-import '@testing-library/jest-dom';
+import { afterEach, vi } from 'vitest';
 
 // Mock MediaRecorder API
 class MockMediaRecorder {

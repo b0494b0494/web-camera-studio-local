@@ -19,5 +19,5 @@
     "types": ["vite/client", "node"]
   },
   "include": ["src/**/*", "evals/**/*.ts", "tests/agent.test.ts", "tests/architecture.test.ts", "tests/grade.test.ts", "tests/shards.test.ts", "tests/server.test.ts", "tests/recorder.test.ts", "tests/storage.test.ts", "tests/deps-check.test.ts", "tests/editor-trimming.test.ts", "vite.config.ts"],
-  "exclude": ["node_modules", "dist", "wasm-video-processor"]
+  "exclude": ["node_modules", "dist"]
 }

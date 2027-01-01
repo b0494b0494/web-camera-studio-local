@@ -15,7 +15,6 @@ Video and audio stay on your machine. No paid API is used.
 
 - Node.js 24 or later, or Docker with Docker Compose
 - For the AI editor: [Ollama](https://ollama.com) and the `qwen3:8b` model (about 5 GB)
-- Rust and wasm-pack only for the optional WASM crate
 
 ## Quick start
 
@@ -98,7 +97,6 @@ scripts/     gate, hooks, eval loop
 harness/     reviewer agents and commands for Claude Code
 openspec/    specifications
 doc/         design documents
-wasm-video-processor/   Rust/WASM crate (not used by the app yet)
 ```
 
 ## Documentation

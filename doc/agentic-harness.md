@@ -36,6 +36,6 @@ eval の設計は [eval-design.md](eval-design.md)、構成は [architecture.md]
 - 色調整の書き出しは Canvas の `filter` に対応するブラウザが必要
 - テキストの位置は上・中央・下。途中の区間の削除、字幕の自動生成、BGM は未対応
 - 手動の「Apply Edits」はプレビューのみ (以前から)
-- Rust/WASM クレートはアプリから呼んでいない (以前の読み込み処理は動作していなかったため削除)
+- 使っていなかった Rust/WASM クレートは削除した (`doc/dependency-reduction.md` の P1)
 - `tests/editor.test.ts` と `tests/editor-overlay.test.ts` は、以前からの緩いモックが原因で型検査の対象外
 - 書き出し中にタブを隠すと、書き出しは中止される

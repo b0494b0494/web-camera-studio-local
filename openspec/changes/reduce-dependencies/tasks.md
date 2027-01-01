@@ -10,8 +10,8 @@
 - [x] 1.5 `.npmrc` の `min-release-age`
 
 ## 2. P1 未使用の削除
-- [ ] 2.1 `@vitest/ui`、testing-library 2 つを削除
-- [ ] 2.2 `wasm-video-processor/` と関連する script、README の記述を削除
+- [x] 2.1 `@vitest/ui`、testing-library 2 つを削除
+- [x] 2.2 `wasm-video-processor/` と関連する script、README の記述を削除
 
 ## 3. P2 保存
 - [ ] 3.1 IndexedDB の実装、両方向の互換テスト
