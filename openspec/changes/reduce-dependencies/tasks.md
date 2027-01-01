@@ -18,8 +18,8 @@
 - [x] 3.2 localforage を削除し、上限を下げる
 
 ## 4. P3 画面
-- [ ] 4.1 部品を標準の HTML に置き換え、`innerHTML` の組み立てを DOM API にする
-- [ ] 4.2 アイコンを取り込み、Shoelace と `copy-icons.mjs` を削除
+- [x] 4.1 部品を標準の HTML に置き換え、`innerHTML` の組み立てを DOM API にする
+- [x] 4.2 アイコンを取り込み、Shoelace と `copy-icons.mjs` を削除
 - [ ] 4.3 前後の画面を利用者に確認
 
 ## 5. P4 テスト実行

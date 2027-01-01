@@ -34,11 +34,11 @@ describe('VideoEditor - Trimming', () => {
     trimEndHandle.id = 'trimEndHandle';
     document.body.appendChild(trimEndHandle);
 
-    const previewTrimBtn = document.createElement('sl-button');
+    const previewTrimBtn = document.createElement('button');
     previewTrimBtn.id = 'previewTrimBtn';
     document.body.appendChild(previewTrimBtn);
 
-    const applyTrimBtn = document.createElement('sl-button');
+    const applyTrimBtn = document.createElement('button');
     applyTrimBtn.id = 'applyTrimBtn';
     document.body.appendChild(applyTrimBtn);
 

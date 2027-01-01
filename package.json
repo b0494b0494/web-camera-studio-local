@@ -11,8 +11,6 @@
     "test": "vitest",
     "eval:loop": "node scripts/eval-loop.mjs",
     "test:run": "vitest run",
-    "predev": "node scripts/copy-icons.mjs",
-    "prebuild": "node scripts/copy-icons.mjs",
     "agent": "node server/agent-server.mjs",
     "eval": "node evals/run.ts",
     "audit": "npm audit --audit-level=moderate",
@@ -36,9 +34,6 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  },
-  "dependencies": {
-    "@shoelace-style/shoelace": "^2.20.1"
   },
   "engines": {
     "node": ">=24"

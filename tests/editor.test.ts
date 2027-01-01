@@ -15,22 +15,28 @@ describe('VideoEditor', () => {
     document.body.appendChild(playback);
 
     // Create editor controls
-    const brightnessSlider = document.createElement('sl-range');
+    const brightnessSlider = document.createElement('input');
+    brightnessSlider.type = 'range';
+    brightnessSlider.min = '-100';
     brightnessSlider.id = 'brightness';
     brightnessSlider.value = '0';
     document.body.appendChild(brightnessSlider);
 
-    const contrastSlider = document.createElement('sl-range');
+    const contrastSlider = document.createElement('input');
+    contrastSlider.type = 'range';
+    contrastSlider.min = '-100';
     contrastSlider.id = 'contrast';
     contrastSlider.value = '0';
     document.body.appendChild(contrastSlider);
 
-    const saturationSlider = document.createElement('sl-range');
+    const saturationSlider = document.createElement('input');
+    saturationSlider.type = 'range';
+    saturationSlider.min = '-100';
     saturationSlider.id = 'saturation';
     saturationSlider.value = '0';
     document.body.appendChild(saturationSlider);
 
-    const applyBtn = document.createElement('sl-button');
+    const applyBtn = document.createElement('button');
     applyBtn.id = 'applyEditsBtn';
     document.body.appendChild(applyBtn);
 

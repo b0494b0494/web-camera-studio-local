@@ -35,7 +35,6 @@ coverage/
 .nyc_output/
 
 # Generated
-public/shoelace/
 evals/results/
 
 # Temporary files
