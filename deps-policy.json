@@ -1,9 +1,8 @@
 {
-  "ceiling": 114,
+  "ceiling": 111,
   "direct": {
     "dependencies": [
-      "@shoelace-style/shoelace",
-      "localforage"
+      "@shoelace-style/shoelace"
     ],
     "devDependencies": [
       "@types/node",
@@ -15,8 +14,7 @@
   },
   "imports": {
     "src": [
-      "@shoelace-style/shoelace",
-      "localforage"
+      "@shoelace-style/shoelace"
     ],
     "server": [],
     "scripts": [
@@ -69,7 +67,6 @@
     "lightningcss-linux-x64-musl": "MPL-2.0",
     "lightningcss-win32-arm64-msvc": "MPL-2.0",
     "lightningcss-win32-x64-msvc": "MPL-2.0",
-    "localforage": "Apache-2.0",
     "typescript": "Apache-2.0"
   },
   "installScripts": [
@@ -151,8 +148,6 @@
     "fdir",
     "fsevents",
     "happy-dom",
-    "immediate",
-    "lie",
     "lightningcss",
     "lightningcss-android-arm64",
     "lightningcss-darwin-arm64",
@@ -168,7 +163,6 @@
     "lit",
     "lit-element",
     "lit-html",
-    "localforage",
     "magic-string",
     "nanoid",
     "napi-windows-process-start-time",

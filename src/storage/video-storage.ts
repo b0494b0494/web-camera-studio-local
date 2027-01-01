@@ -1,8 +1,5 @@
-// Local storage manager for video recordings using LocalForage
-// LocalForage: MIT License - secure and simple API
-// All data stored locally in browser (IndexedDB/WebSQL/localStorage with auto-fallback)
-
-import localforage from 'localforage';
+// Recordings kept in the browser (IndexedDB). Nothing leaves the machine.
+import { IndexedDbStore, type RecordStore } from './record-store.ts';
 
 export interface SavedVideo {
     id: string;
@@ -14,21 +11,13 @@ export interface SavedVideo {
 }
 
 export class VideoStorage {
-    private store: LocalForage;
-    private readonly storeName = 'web-camera-studio-recordings';
+    private readonly store: RecordStore<SavedVideo>;
 
-    constructor() {
-        // Configure LocalForage
-        this.store = localforage.createInstance({
-            name: 'WebCameraStudio',
-            storeName: this.storeName,
-            description: 'Video recordings storage',
-        });
+    constructor(store: RecordStore<SavedVideo> = new IndexedDbStore('WebCameraStudio', 'web-camera-studio-recordings')) {
+        this.store = store;
     }
 
     async init(): Promise<void> {
-        // LocalForage initializes automatically
-        // Just verify it's ready
         try {
             await this.store.ready();
             console.log('Video storage initialized');
@@ -39,14 +28,14 @@ export class VideoStorage {
 
     async saveVideo(blob: Blob, name?: string): Promise<string> {
         const video: SavedVideo = {
-            id: `video_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            id: `video_${Date.now()}_${crypto.randomUUID()}`,
             name: name || `Recording ${new Date().toLocaleString()}`,
             blob: blob,
             createdAt: Date.now(),
         };
 
         try {
-            await this.store.setItem(video.id, video);
+            await this.store.set(video.id, video);
             console.log('Video saved with ID:', video.id);
             return video.id;
         } catch (error) {
@@ -56,11 +45,7 @@ export class VideoStorage {
 
     async getAllVideos(): Promise<SavedVideo[]> {
         try {
-            const videos: SavedVideo[] = [];
-            
-            await this.store.iterate((value: SavedVideo) => {
-                videos.push(value);
-            });
+            const videos = await this.store.getAll();
 
             // Sort by createdAt descending (newest first)
             videos.sort((a, b) => b.createdAt - a.createdAt);
@@ -72,8 +57,7 @@ export class VideoStorage {
 
     async getVideo(id: string): Promise<SavedVideo | null> {
         try {
-            const video = await this.store.getItem(id) as SavedVideo | null;
-            return video;
+            return await this.store.get(id);
         } catch (error) {
             throw new Error('Failed to get video');
         }
@@ -81,7 +65,7 @@ export class VideoStorage {
 
     async deleteVideo(id: string): Promise<void> {
         try {
-            await this.store.removeItem(id);
+            await this.store.delete(id);
         } catch (error) {
             throw new Error('Failed to delete video');
         }

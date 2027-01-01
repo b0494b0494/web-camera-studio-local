@@ -1,38 +1,17 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { VideoStorage } from '../src/storage/video-storage.ts';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { VideoStorage, type SavedVideo } from '../src/storage/video-storage.ts';
+import type { RecordStore } from '../src/storage/record-store.ts';
 
-// Mock localforage
-const store = new Map<string, any>();
-
-vi.mock('localforage', () => {
-  return {
-    default: {
-      createInstance: vi.fn(() => ({
-        ready: vi.fn().mockResolvedValue(undefined),
-        setItem: vi.fn((key: string, value: any) => {
-          store.set(key, value);
-          return Promise.resolve(value);
-        }),
-        getItem: vi.fn((key: string) => {
-          return Promise.resolve(store.get(key) || null);
-        }),
-        removeItem: vi.fn((key: string) => {
-          store.delete(key);
-          return Promise.resolve();
-        }),
-        iterate: vi.fn((callback: (value: any, key: string) => void) => {
-          store.forEach((value, key) => callback(value, key));
-          return Promise.resolve();
-        }),
-        length: vi.fn(() => Promise.resolve(store.size)),
-        clear: vi.fn(() => {
-          store.clear();
-          return Promise.resolve();
-        }),
-      })),
-    },
-  };
-});
+// IndexedDbStore itself needs a real browser and is checked by scripts/browser-check.mjs.
+const store = new Map<string, SavedVideo>();
+const memory: RecordStore<SavedVideo> = {
+  ready: async () => {},
+  get: async key => store.get(key) ?? null,
+  set: async (key, value) => void store.set(key, value),
+  getAll: async () => [...store.values()],
+  delete: async key => void store.delete(key),
+  clear: async () => store.clear(),
+};
 
 describe('VideoStorage', () => {
   let storage: VideoStorage;
@@ -40,7 +19,7 @@ describe('VideoStorage', () => {
   beforeEach(async () => {
     // Clear store before each test
     store.clear();
-    storage = new VideoStorage();
+    storage = new VideoStorage(memory);
     await storage.init();
   });
 
