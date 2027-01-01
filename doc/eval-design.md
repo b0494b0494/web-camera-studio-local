@@ -59,7 +59,8 @@ flowchart LR
 手元の Mac (8GB) の Docker では応答が間に合わないため、GitHub Actions の `eval-real` で測る。
 
 1. Actions タブで `eval-real` を選び、`scope: one` で実行して速度を確かめる。
-2. 間に合うなら `scope: all` で実行する。結果は実行の Summary と `eval-results` に残る。
+2. `scope: all` は1件ずつ別のマシンで同時に実行し、最後に集計する。結果は実行の Summary に残る。
+   応答がなかったケースは MISSING となり、その実行は不合格になる。
 
 手動実行だけで、公開リポジトリの標準ランナーなので料金はかからない。非公開にすると無料枠の対象になる。
 CPU で動くため、速度は実際の利用の目安にならない。
