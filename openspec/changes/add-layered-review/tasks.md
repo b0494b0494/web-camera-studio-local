@@ -8,3 +8,4 @@
 - [ ] 2.4 実モデルの eval とベースライン
 - [x] 2.5 実モデル eval のループ (scripts/eval-loop.mjs, /eval-loop)
 - [ ] 2.6 ループを実モデルで1周通す
+- [ ] 2.7 GitHub Actions (eval-real) で実モデルを測り、ベースラインを決める
