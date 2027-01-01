@@ -128,6 +128,7 @@ async function run(page, origin) {
             assert.equal(await evaluate(visible(hidden)), false, `${hidden} is visible`);
         }
         await until(`${id('videoSelect')}.children.length > 1 && ${id('audioSelect')}.children.length > 1`, 'device list');
+        await until(text('No saved recordings yet'), 'empty library message');
     });
 
     await step('chosen camera and microphone reach the recorder', async () => {
@@ -190,6 +191,8 @@ async function run(page, origin) {
         dialogs.length = 0;
         await click(id('applyOverlaysBtn'));
         await dialog('Overlays applied successfully!');
+        await click(text('Remove', id('overlayList')));
+        await until(text('No overlays added yet', id('overlayList')), 'overlay removed');
     });
 
     const name = '<img src=x onerror=alert(1)>';
@@ -240,6 +243,10 @@ async function run(page, origin) {
         await click(text('Delete', item));
         await dialog('Are you sure you want to delete this recording?');
         await until(`${names}.length === 1`, 'item removed');
+        assert.equal(await evaluate(`Boolean(${text('No saved recordings yet')})`), false);
+        await click(text('Delete', `document.querySelector('.library-item')`));
+        await dialog('Are you sure you want to delete this recording?');
+        await until(`${names}.length === 0 && ${text('No saved recordings yet')}`, 'empty library message again');
     });
 
     await step('screen recording options', async () => {

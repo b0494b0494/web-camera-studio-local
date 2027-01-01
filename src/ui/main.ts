@@ -13,6 +13,8 @@ class App {
     private storage: VideoStorage;
     private currentRecordingBlob: Blob | null = null;
     private libraryUrls: string[] = [];
+    // Taken from index.html once: rendering the list removes it from the page.
+    private readonly libraryEmpty = document.querySelector('#libraryList .empty-state') as HTMLElement;
 
     constructor() {
         this.recorder = new VideoRecorder();
@@ -149,7 +151,8 @@ class App {
 
             this.libraryUrls.forEach(url => URL.revokeObjectURL(url));
             this.libraryUrls = [];
-            libraryList.replaceChildren(...videos.map(video => this.createLibraryItem(video)));
+            const items = videos.map(video => this.createLibraryItem(video));
+            libraryList.replaceChildren(...(items.length ? items : [this.libraryEmpty]));
         } catch (error) {
             console.error('Failed to load library:', error);
             const libraryList = document.getElementById('libraryList') as HTMLElement;
