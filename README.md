@@ -74,7 +74,7 @@ docker compose --profile dev up
 |---|---|
 | `npm run check` | Type check |
 | `npm run test:run` | Unit and architecture tests |
-| `npm run gate` | Types, tests, scripted evals, build, dependency audit |
+| `npm run gate` | Dependency policy, types, tests, scripted evals, build, dependency audit (`-- --browser` adds the headless Chrome check) |
 | `npm run eval` | Evals with scripted replies (checks the harness, not a model) |
 | `npm run eval -- --provider ollama` | Planner evals on the local model |
 | `npm run eval:reviewer -- --provider ollama` | Reviewer evals on the local model |
