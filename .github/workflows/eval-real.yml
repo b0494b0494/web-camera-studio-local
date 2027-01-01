@@ -1,0 +1,69 @@
+# Measures real-model accuracy on a free GitHub-hosted runner. Manual only.
+name: eval-real
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        type: choice
+        options: [qwen3:4b, qwen3:8b]
+        default: qwen3:4b
+      scope:
+        description: one = a single case, to check speed first
+        type: choice
+        options: [one, all]
+        default: one
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      OLLAMA_MODEL: ${{ inputs.model }}
+      OLLAMA_TIMEOUT_MS: '900000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Start Ollama and download the model
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.40.26
+          for i in $(seq 1 60); do docker exec ollama ollama list >/dev/null 2>&1 && break; sleep 1; done
+          docker exec ollama ollama pull "$OLLAMA_MODEL"
+      - name: Check speed with one case
+        # A wrong answer is a result, not a broken run. Only a missing reply stops here.
+        run: |
+          time node evals/run.ts --provider ollama --case trim-head || true
+          node -e "const r = require('./evals/results/planner-ollama-latest.json'); if (!r.rows[0].usage.calls) process.exit(1)"
+      - name: Planner, dev split
+        if: inputs.scope == 'all'
+        run: |
+          node evals/run.ts --provider ollama --split dev | tee planner-dev.log || true
+          cp evals/results/planner-ollama-latest.json planner-dev.json
+      - name: Reviewer
+        if: inputs.scope == 'all'
+        run: |
+          node evals/run.ts --provider ollama --suite reviewer | tee reviewer.log || true
+          cp evals/results/reviewer-ollama-latest.json reviewer.json
+      - name: Planner, holdout (scores only, so that nobody tunes against it)
+        if: inputs.scope == 'all'
+        run: |
+          node evals/run.ts --provider ollama --split holdout | grep -E '^(planner /|model calls)' | tee holdout.log
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## $OLLAMA_MODEL (${{ inputs.scope }})"
+            echo '```'
+            grep -hE '^(PASS|FAIL|planner /|reviewer /|model calls)' planner-dev.log reviewer.log holdout.log 2>/dev/null || echo 'no full run'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && inputs.scope == 'all'
+        with:
+          name: eval-results
+          path: |
+            planner-dev.json
+            reviewer.json
+            holdout.log
