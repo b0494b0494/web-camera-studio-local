@@ -20,10 +20,10 @@
 ## 4. P3 画面
 - [x] 4.1 部品を標準の HTML に置き換え、`innerHTML` の組み立てを DOM API にする
 - [x] 4.2 アイコンを取り込み、Shoelace と `copy-icons.mjs` を削除
-- [ ] 4.3 前後の画面を利用者に確認
+- [x] 4.3 前後の画面を利用者に確認
 
 ## 5. P4 テスト実行
-- [ ] 5.1 `node:test` に移行し、Vitest を削除
+- 5.1 見送り (2027-01-01、利用者の判断)。Vitest を残す。理由は `doc/dependency-reduction.md` の 11 章
 
 ## 6. P5 任意
 - [ ] 6.1 DOM テストを L5 に移し、happy-dom を削除
