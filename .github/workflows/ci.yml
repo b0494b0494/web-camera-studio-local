@@ -24,11 +24,3 @@ jobs:
         run: |
           git fetch --depth=1 origin "$BASE"
           node scripts/deps-check.mjs --base "$BASE"
-      # TEMPORARY (P2): remove with scripts/compat-once.mjs before merging.
-      - name: Recordings survive the storage change, both ways
-        run: |
-          git fetch --depth=1 origin 234eba6f1be2b844f3d94de1b29883d60d724375
-          git worktree add --detach "$RUNNER_TEMP/previous" FETCH_HEAD
-          (cd "$RUNNER_TEMP/previous" && npm ci --ignore-scripts && npm run build)
-          npm run build
-          node scripts/compat-once.mjs "$RUNNER_TEMP/previous"
