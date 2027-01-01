@@ -19,7 +19,7 @@ async function post(url, body, signal) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.any([AbortSignal.timeout(170_000), ...(signal ? [signal] : [])]),
+        signal: AbortSignal.any([AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS) || 170_000), ...(signal ? [signal] : [])]),
     }).catch(() => {
         throw new ProviderError('could not reach the model server');
     });
@@ -27,13 +27,31 @@ async function post(url, body, signal) {
         // The upstream body can echo request details, so only the status is passed on.
         throw new ProviderError(`model server returned ${response.status}`);
     }
-    return response.json();
+    return readOllama(await response.text());
+}
+
+// Ollama streams one JSON object per line. Streaming matters: Node's fetch gives up if the
+// response has not started within five minutes, which a slow machine can easily exceed.
+export function readOllama(body) {
+    const message = { role: 'assistant', content: '' };
+    let last = {};
+    for (const line of body.split('\n').filter(l => l.trim())) {
+        last = JSON.parse(line);
+        if (last.error) throw new Error('model server reported an error');
+        const part = last.message ?? {};
+        message.content += part.content ?? '';
+        if (part.thinking) message.thinking = (message.thinking ?? '') + part.thinking;
+        if (part.tool_calls) message.tool_calls = [...(message.tool_calls ?? []), ...part.tool_calls];
+    }
+    return { ...last, message };
 }
 
 export function ollamaRequest(role, messages, model) {
     return {
         model,
-        stream: false,
+        stream: true,
+        // Thinking makes a CPU-only machine too slow to use. OLLAMA_THINK=1 turns it on.
+        think: process.env.OLLAMA_THINK === '1',
         tools: TOOLS[role].map(({ name, description, input_schema }) => ({
             type: 'function',
             function: { name, description, parameters: input_schema },

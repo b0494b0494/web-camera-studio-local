@@ -14,4 +14,4 @@
 ### Modified Capabilities
 
 ## Impact
-src/js/agent/*, src/js/render.ts, server/*, index.html。指示も映像も外部へ送らない。
+src/agent/*, src/domain/*, src/media/render.ts, server/*, index.html。指示も映像も外部へ送らない。

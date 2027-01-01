@@ -12,6 +12,7 @@
     "wasm:dev": "cd wasm-video-processor && wasm-pack build --target web --dev",
     "build:all": "npm run wasm:build && npm run build",
     "test": "vitest",
+    "eval:loop": "node scripts/eval-loop.mjs",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
     "predev": "node scripts/copy-icons.mjs",

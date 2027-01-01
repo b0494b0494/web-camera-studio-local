@@ -1,91 +1,118 @@
 # Web Camera Studio Local
 
-A web application for video recording and editing in the browser, built with TypeScript and Rust/WASM.
+Record and edit video in the browser. Editing can be done by hand or by describing the change in plain language to an AI editor that runs on a local model.
 
-## Technology Stack
+Video and audio stay on your machine. No paid API is used.
 
-- **Frontend**: TypeScript + HTML5
-- **Video Recording**: MediaRecorder API
-- **Video Processing**: Canvas + MediaRecorder (the Rust/WASM crate is not wired into the app yet)
-- **AI Editor**: edit by instruction with a local Ollama model (free, nothing leaves your machine), see [doc/agentic-harness.md](doc/agentic-harness.md)
-- **Storage**: IndexedDB
-- **Build**: Vite + wasm-pack
+## Features
 
-## Prerequisites
+- Camera and screen recording (MediaRecorder API)
+- Manual editing: trimming, color adjustments, text overlay
+- AI editor: an instruction becomes an edit plan, which is validated, reviewed by a second agent, and exported only after you approve it
+- Local storage of recordings (IndexedDB)
 
-- Docker and Docker Compose
-- (For local development without Docker) Node.js 24+ (Rust and wasm-pack only for the optional WASM crate)
+## Requirements
 
-## Quick Start
+- Node.js 24 or later, or Docker with Docker Compose
+- For the AI editor: [Ollama](https://ollama.com) and the `qwen3:8b` model (about 5 GB)
+- Rust and wasm-pack only for the optional WASM crate
 
-### Using Docker (Recommended)
-
-```bash
-# Development mode with hot reload
-docker-compose --profile dev up
-
-# Production build
-docker-compose up --build
-```
-
-Access the application:
-- Development: http://localhost:3000
-- Production: http://localhost:8080
-
-### Local Development (without Docker)
+## Quick start
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the AI editor relay (optional, separate terminal)
-npm run agent
-
-# Start development server
 npm run dev
 ```
 
-## Project Structure
+Open http://localhost:3000.
 
-```
-web-camera-studio-local/
-??? src/                    # TypeScript source
-?   ??? js/                 # JavaScript modules
-?   ??? css/                # Stylesheets
-?   ??? index.html          # Main HTML
-??? wasm-video-processor/    # Rust/WASM module
-?   ??? src/
-?   ?   ??? lib.rs          # Rust code
-?   ??? Cargo.toml
-??? Dockerfile              # Production build
-??? Dockerfile.dev          # Development build
-??? docker-compose.yml      # Docker services
-??? package.json
+### AI editor (optional)
 
-```
-
-## Development
-
-### Build WASM Module
+Start Ollama and download the model. You can install Ollama natively, or run its official container:
 
 ```bash
-npm run wasm:build      # Release build
-npm run wasm:dev        # Development build
+docker run -d --name wcs-ollama -p 127.0.0.1:11434:11434 -v wcs-ollama:/root/.ollama ollama/ollama
 ```
-
-### TypeScript Compilation
 
 ```bash
-npm run build           # Production build
-npm run check           # Type check only
-npm run verify          # Types, tests, evals, build, dependency audit
+docker exec wcs-ollama ollama pull qwen3:8b
 ```
 
-### Full Build
+Then start the relay in a separate terminal:
 
 ```bash
-npm run build:all       # Build WASM + TypeScript
+npm run agent
 ```
+
+The "AI Editor" panel appears after you stop a recording.
+
+Settings are read from environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Where Ollama listens |
+| `OLLAMA_MODEL` | `qwen3:8b` | Model to use |
+| `OLLAMA_THINK` | off | Set to `1` to let the model think first (much slower) |
+| `OLLAMA_TIMEOUT_MS` | `170000` | Time limit for one model request |
+
+Docker on macOS cannot use the GPU. On an 8 GB Mac, even `qwen3:4b` in the container was too slow to use, so prefer a native install there.
+
+### Docker
+
+```bash
+# Production build: http://localhost:8080
+docker compose up --build
+
+# Development with hot reload: http://localhost:3000
+docker compose --profile dev up
+```
+
+## Checks and evals
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Type check |
+| `npm run test:run` | Unit and architecture tests |
+| `npm run gate` | Types, tests, scripted evals, build, dependency audit |
+| `npm run eval` | Evals with scripted replies (checks the harness, not a model) |
+| `npm run eval -- --provider ollama` | Planner evals on the local model |
+| `npm run eval:reviewer -- --provider ollama` | Reviewer evals on the local model |
+| `npm run eval:loop` | One iteration of the bounded fix-and-measure loop |
+
+Real-model evals take a long time on CPU only.
+
+## Project structure
+
+```
+src/
+  domain/    edit plan and validation
+  agent/     agent loop, prompts, tool definitions
+  media/     recording and rendering
+  storage/   IndexedDB
+  ui/        screens
+server/      relay to Ollama
+evals/       cases, graders, runner
+tests/       unit and architecture tests
+scripts/     gate, hooks, eval loop
+harness/     reviewer agents and commands for Claude Code
+openspec/    specifications
+doc/         design documents
+wasm-video-processor/   Rust/WASM crate (not used by the app yet)
+```
+
+## Documentation
+
+Written in Japanese.
+
+- [Architecture](doc/architecture.md)
+- [AI editor and development harness](doc/agentic-harness.md)
+- [Eval design](doc/eval-design.md)
+
+## Known limitations
+
+- Export records the video in real time. Keep the tab visible, or the export is cancelled.
+- The AI editor cannot remove a middle section, generate subtitles, or add music.
+- Real-model accuracy has not been measured yet.
 
 ## License
 
