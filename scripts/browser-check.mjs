@@ -229,7 +229,8 @@ async function run(page, origin) {
         await until(`${visible('applyTrimBtn')} && ${id('trimDuration')}.textContent !== '00:00'`, 'duration');
         const before = await evaluate(`${id('playback')}.src`);
         await click(id('applyTrimBtn'));
-        await until(`${id('playback')}.src !== ${JSON.stringify(before)} && !${id('applyTrimBtn')}.disabled`, 'trimmed video');
+        // The page changes height when the new video's size arrives, which would move what is clicked next.
+        await until(`${id('playback')}.src !== ${JSON.stringify(before)} && ${id('playback')}.videoWidth > 0 && !${id('applyTrimBtn')}.disabled`, 'trimmed video');
     });
 
     await step('overlays: add as text, not HTML, and apply', async () => {
