@@ -22,7 +22,7 @@ Docker の場合は `docker compose up --build`。
 |---|---|---|
 | 0 | TS 編集後の型検査 (hook) | エラーがエージェントに返る |
 | 1-3 | 終了前の `gate --quick`: 型、層、テスト、eval (hook) | 直すまで終われない (1回) |
-| 1-4 | `npm run gate`: 上に加えてビルドと依存監査 | 非ゼロで終了 |
+| 1-4 | `npm run gate`: 依存ポリシーと上の検査に加えてビルドと依存監査。CI はブラウザ検査も (`doc/dependency-reduction.md`) | 非ゼロで終了 |
 | 5 | `/review-loop`: 仕様・セキュリティ・構成のレビュー担当を並列実行し、直して再実行 (最大3周) | 指摘を修正 |
 | 6 | CI: `verify` | PR が失敗 |
 

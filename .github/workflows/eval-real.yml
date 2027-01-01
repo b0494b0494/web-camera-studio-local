@@ -36,8 +36,8 @@ jobs:
     outputs:
       shards: ${{ steps.list.outputs.shards }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26
       - id: list
@@ -58,13 +58,13 @@ jobs:
       CASE: ${{ matrix.id }}
       HOLDOUT: ${{ matrix.holdout }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26
       - name: Start Ollama and download the model
         run: |
-          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.40.26
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
           for i in $(seq 1 60); do docker exec ollama ollama list >/dev/null 2>&1 && break; sleep 1; done
           docker exec ollama ollama pull "$OLLAMA_MODEL"
       - name: Probe thinking and speed
@@ -88,8 +88,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

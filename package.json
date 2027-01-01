@@ -22,7 +22,9 @@
     "audit": "npm audit --audit-level=moderate",
     "verify": "node scripts/gate.mjs",
     "eval:reviewer": "node evals/run.ts --suite reviewer",
-    "gate": "node scripts/gate.mjs"
+    "gate": "node scripts/gate.mjs",
+    "deps:check": "node scripts/deps-check.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
   },
   "keywords": [
     "video",
