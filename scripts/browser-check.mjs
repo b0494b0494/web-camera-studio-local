@@ -3,6 +3,7 @@
 // so the same file has to pass before and after a library is replaced.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { preview } from 'vite';
 import { launch } from './cdp.mjs';
@@ -120,6 +121,56 @@ async function run(page, origin) {
         }
         console.log(`  ok ${name}`);
     };
+
+    // The real store class in a real IndexedDB, on a page of this origin that does not run the app.
+    await step('record store contract', async () => {
+        await send('Page.navigate', { url: `${origin}/api/agent/status` });
+        await until(`location.pathname === '/api/agent/status' && document.readyState === 'complete'`, 'a blank page');
+        const source = stripTypeScriptTypes(readFileSync('src/storage/record-store.ts', 'utf8')).replace(/^export /gm, '');
+        assert.deepEqual(await evaluate(`(async () => {
+            ${source}
+            const done = request => new Promise((resolve, reject) => {
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+            // A database that exists without the wanted store, as another version of the app could leave it.
+            const other = indexedDB.open('contract', 3);
+            other.onupgradeneeded = () => other.result.createObjectStore('other');
+            (await done(other)).close();
+
+            const store = new IndexedDbStore('contract', 'records');
+            const missing = await store.get('a');
+            await store.set('a', { n: 1, blob: new Blob(['xy'], { type: 'video/webm' }) });
+            await store.set('b', { n: 2 });
+            await store.set('b', { n: 3 });
+            const a = await store.get('a');
+            const all = (await store.getAll()).map(v => v.n);
+            const refused = await store.set('c', { f: () => 0 }).then(() => 'stored', error => error.name);
+            await store.delete('a');
+            const afterDelete = (await store.getAll()).length;
+            await store.clear();
+            // Another connection can still upgrade while the store holds one.
+            const upgraded = await done(indexedDB.open('contract', 10));
+            upgraded.close();
+            const afterUpgrade = await store.getAll();
+            // A database that does not exist yet.
+            const fresh = new IndexedDbStore('fresh', 'records');
+            await fresh.set('k', 'v');
+            if (await fresh.get('k') !== 'v') throw new Error('fresh database');
+            return [missing, a.blob.type, await a.blob.text(), all, refused, afterDelete, afterUpgrade];
+        })()`), [null, 'video/webm', 'xy', [1, 3], 'DataCloneError', 1, []]);
+
+        // The database as localforage leaves it: a second store it uses to probe Blob support.
+        await evaluate(`new Promise((resolve, reject) => {
+            const open = indexedDB.open('WebCameraStudio', 2);
+            open.onupgradeneeded = () => {
+                open.result.createObjectStore('web-camera-studio-recordings');
+                open.result.createObjectStore('local-forage-detect-blob-support');
+            };
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => (open.result.close(), resolve(true));
+        })`);
+    });
 
     await step('initial state', async () => {
         await load();

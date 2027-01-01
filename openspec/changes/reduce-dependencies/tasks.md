@@ -14,8 +14,8 @@
 - [x] 2.2 `wasm-video-processor/` と関連する script、README の記述を削除
 
 ## 3. P2 保存
-- [ ] 3.1 IndexedDB の実装、両方向の互換テスト
-- [ ] 3.2 localforage を削除し、上限を下げる
+- [x] 3.1 IndexedDB の実装、両方向の互換テスト
+- [x] 3.2 localforage を削除し、上限を下げる
 
 ## 4. P3 画面
 - [ ] 4.1 部品を標準の HTML に置き換え、`innerHTML` の組み立てを DOM API にする
