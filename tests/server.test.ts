@@ -71,6 +71,13 @@ describe('agent server', () => {
         expect(request.messages[1]).not.toHaveProperty('thinking');
     });
 
+    it('lets the model think unless OLLAMA_THINK is 0', () => {
+        expect(ollamaRequest('planner', [], 'm').think).toBe(true);
+        vi.stubEnv('OLLAMA_THINK', '0');
+        expect(ollamaRequest('planner', [], 'm').think).toBe(false);
+        vi.unstubAllEnvs();
+    });
+
     it('reports a cut-off reply as truncated', () => {
         expect(ollamaCompletion({ message: { content: '' }, done_reason: 'length' }).stop).toBe('truncated');
     });

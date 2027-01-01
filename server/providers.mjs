@@ -19,7 +19,7 @@ async function post(url, body, signal) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.any([AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS) || 170_000), ...(signal ? [signal] : [])]),
+        signal: AbortSignal.any([AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS) || 600_000), ...(signal ? [signal] : [])]),
     }).catch(() => {
         throw new ProviderError('could not reach the model server');
     });
@@ -57,8 +57,8 @@ export function ollamaRequest(role, messages, model) {
     return {
         model,
         stream: true,
-        // Thinking makes a CPU-only machine too slow to use. OLLAMA_THINK=1 turns it on.
-        think: process.env.OLLAMA_THINK === '1',
+        // With thinking off the small model got tool calls wrong. OLLAMA_THINK=0 turns it off.
+        think: process.env.OLLAMA_THINK !== '0',
         // The server's default of 4096 tokens is too small for a conversation with tool results.
         options: { num_ctx: Number(process.env.OLLAMA_NUM_CTX) || 16384 },
         tools: TOOLS[role].map(({ name, description, input_schema }) => ({

@@ -18,7 +18,7 @@ on:
         default: ''
       think:
         type: boolean
-        default: false
+        default: true
       num_ctx:
         type: string
         default: '16384'
